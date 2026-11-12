@@ -2,16 +2,18 @@
 
 **Game:** *Medusa's Price*. You play Medusa, hunted by heroes. Your gaze turns enemies to marble statues that become platforms, and every petrification ages your portrait, which is your health.
 
-**Jam:** Jamference AI Game Jam Hack 3, theme *Great Works of Art*. Submission is a browser build on itch.io. **Deadline: upload by 3 AM ET Fri Nov 6, 2026.** Build until 9 PM Thu, polish and itch page 9 to 11 PM, check-in at 12 AM.
+**Release: v2.0 (branch `v2`).** A new, separate release with its own itch.io page that links back to v1.0 and the jam. Targets, in order: Android (APK on itch.io first; Google Play later), then web. The jam build is frozen at tag `v1.0-jam` on `main`; never change `main`.
 
-## HARD RULE: NO TEXT
+**v2 scope (decided 2026-11-12):** three levels plus Perseus stay the whole game. New: a playable prologue that teaches each verb as a story beat, text and subtitles, aimed gaze, fair archers, save and resume, the reworked price (shatter a statue to recover), a museum frame, AI voice (grunts, then narrator, then dialogue), and three granted upgrades. Cut from Android v2.0: webcam stare and live vase generation (both stay in the web build). Plan and time log: https://claude.ai/artifact/YbrZAv8v6PRw8DN9TuJHzo
 
-The game shows **no words, no numbers and no readable glyphs** on screen.
+## Text (v2: the jam's no-text rule is gone)
 
-- Allowed: key-cap labels (A, D, Space, J, K) shown as icons, arrows, pips, tallies, the title logo.
-- Never add `Label` or `RichTextLabel` nodes with words or digits.
-- No debug text in release builds.
-- No error popups; fail silently to fallbacks.
+- Text is allowed: prompts, subtitles, menus, settings, museum plaques, upgrade names.
+- Every player-facing string goes through `tr()` with a key from one translation table (`res://text/strings.csv`). No string literals in scenes or scripts.
+- Lettering follows the vase: short painted labels beside the thing they name. The world must still read with the text hidden.
+- Every voiced line has a subtitle.
+- No debug text in release builds. No error popups; fail silently to fallbacks.
+- `tools/no_text_audit.gd` is a v1 tool; it is replaced by a string-table audit in step A.
 
 ## Engine rules
 
@@ -42,14 +44,15 @@ Run 300 px/s, ground accel 2400 px/s², gravity 1800 px/s², jump apex about 2 B
 
 **Sprint (hold Shift on PC; double-tap-and-hold a direction on touch):** top speed x1.5 (450 px/s) and, because speed carries through a jump, a sprint jump reaches about 1.5x as far. Whether she sprints is fixed on her last ground frame, so Shift in mid-air changes nothing. On touch: tap a direction, lift, press the same direction again within 0.25 s (`Balance.TOUCH_DOUBLE_TAP_WINDOW`) and keep holding; a gold chevron shows beside the arrow while it is on.
 
-## Gaze (hold K)
+## Gaze (hold K or X; touch: hold the gaze button)
 
-- Cone 4 BL long, 20 degree half-angle, facing direction only.
+- Cone 4 BL long, 20 degree half-angle, in the facing direction.
+- v2 aim: W / Up / stick up tilts the cone up to 55 degrees, S / Down tilts it 30 degrees down, easing at 240 degrees per second. On touch, drag the thumb up or down from where it landed on the gaze button (110 px = full tilt). The camera leans the same way. All bindings are added in `Controls` (`res://autoload/controls.gd`).
 - An enemy inside the cone for 0.4 s petrifies (0.7 s for eye-shading soldiers).
 - Cost: 1 crack per petrified enemy.
 - No gaze during whip anticipation or recovery.
 
-## Whip (J), snake hair
+## Whip (J or Z), snake hair
 
 - Reach 2 BL in a slight fan of 3 to 5 snakes.
 - Anticipation 0.15 s, active 0.10 s, recovery 0.20 s (jump cancels recovery; no whip or gaze during it).

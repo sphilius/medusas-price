@@ -6,6 +6,8 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-012 | 2026-11-12 | v2: aimed gaze (tilt up 55, down 30), Controls autoload, Z/X and gamepad bindings, touch drag-aim | Made |
+| D-011 | 2026-11-12 | v2.0 is a separate release: text allowed, narrative prologue, Android first, AI voice, upgrades stay; webcam and live vase cut from Android | Made |
 | D-010 | 2026-11-05 | One single-use pool per level; readable Perseus fight | Made |
 | D-009 | 2026-11-05 | Whip kills (4-6 lashes), parry and snake finisher | Made |
 | D-008 | 2026-11-05 | Full platformer kit and all three levels rebuilt as teach/test/twist rooms | Made |
@@ -16,6 +18,23 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-012 · Aimed gaze and the Controls autoload · Made
+Jam feedback: the most repeated playtest request was looking up to petrify archers on ledges, and a rater called gaze on K "really mean".
+- **Aim:** `Player.gaze_aim` (radians, up positive) eases toward `Controls.aim_axis()`; the Gaze cone rotates by it. Limits and speed in Balance (`GAZE_AIM_*`). The camera leans up 90 px or down 60 px while she stands or gazes.
+- **Controls** (`autoload/controls.gd`) adds bindings in code on top of project.godot: `aim_up` (W, Up, d-pad up, stick up), Z whip and X gaze for arrow-key players, d-pad and left stick movement, B or right shoulder gaze, left shoulder sprint. A settings screen will rebind from here.
+- **Touch:** a thumb that lands on the gaze button keeps gaze held wherever it slides; its travel up or down from where it landed is the aim (16 px dead zone, 110 px full tilt).
+- **Checks added:** `sim_gaze` (level cone misses a dummy 45 degrees up, tilted cone petrifies it, tilt returns to level, down tilt) and `sim_touch` (drag-aim, no slide-off, lift clears). All 19 sims pass on Godot 4.7.2 (2026-11-12).
+- Not done: no up-looking gaze sprite; she still cannot turn or walk while gazing (walking is part of the price rework).
+
+## D-011 · v2.0 scope · Made
+Jam result: 12th of 25 (Fun 11, AI 12, Theme 15, Polish 15). Review: https://claude.ai/artifact/FfupnwTS6Z3FKaiVicCZ1n. Sasha's decisions on 2026-11-12:
+- v1 is frozen at tag `v1.0-jam`; v2 is a new release on branch `v2` with its own itch.io page linking back to v1 and the jam.
+- Text is allowed. The tutorial becomes a playable prologue tied into the story.
+- Android first (itch.io APK, Google Play later and not the priority; iOS maybe).
+- AI voice may be used for narration, cutscene dialogue and grunts; nothing voiced until the text-only build passes a blind playtest (grunts excepted).
+- Webcam stare and live vase generation are cut from Android v2.0 and stay in the web build.
+- Upgrades stay in scope, after the higher-priority steps (a clear request from a trusted playtester).
 
 ## D-010 · Pools and the boss · Made
 Playtest: pools refilled when you stepped out, so you could always heal to stage 1 (the Dorian Gray idea died); the boss took ~15 min because phase 2 was unclear, phase 3 went unnoticed and the echoes meant nothing.
