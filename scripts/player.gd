@@ -28,6 +28,9 @@ var facing: int = 1
 var state: State = State.IDLE
 ## Which part of the lash she is in (NONE outside State.WHIP).
 var whip_phase: WhipPhase = WhipPhase.NONE
+## How far her gaze is tilted, in radians: 0 = level, positive = up, negative = down.
+## Eased toward what Controls.aim_axis() asks for. The Gaze child and the camera read it.
+var gaze_aim: float = 0.0
 
 ## Seconds left in which a jump is still allowed after walking off a ledge.
 var _coyote_left: float = 0.0
@@ -105,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	# Timers run in every state, so a jump pressed during the lash can cancel its recovery.
 	_update_jump_timers(delta)
 	_tick_whip(delta)
+	_update_gaze_aim(delta)
 	# Gaze roots Medusa while held: she brakes, still falls, and cannot turn.
 	# Releasing K hands control back to the normal locomotion states.
 	if Input.is_action_pressed("gaze") and can_gaze():
@@ -311,6 +315,15 @@ func _tick_hurt(delta: float) -> void:
 		_invuln_left = maxf(_invuln_left - delta, 0.0)
 		var faded: bool = int(_invuln_left / Balance.PLAYER_FLICKER_PERIOD) % 2 == 0 and _invuln_left > 0.0
 		_visual.modulate.a = Balance.PLAYER_FLICKER_ALPHA if faded else 1.0
+
+
+## Swing the gaze tilt toward what the player asks for (W / Up / stick up tilts it up,
+## S / Down tilts it down, a thumb dragged on the touch gaze button does either). It
+## eases at GAZE_AIM_SPEED_DEG, and settles back to level when nothing is held.
+func _update_gaze_aim(delta: float) -> void:
+	var axis: float = Controls.aim_axis()
+	var limit: float = Balance.GAZE_AIM_UP_DEG if axis > 0.0 else Balance.GAZE_AIM_DOWN_DEG
+	gaze_aim = move_toward(gaze_aim, deg_to_rad(axis * limit), deg_to_rad(Balance.GAZE_AIM_SPEED_DEG) * delta)
 
 
 ## Switch state and announce it. Safe to call from other scripts.

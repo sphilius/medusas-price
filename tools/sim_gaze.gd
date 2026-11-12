@@ -26,6 +26,7 @@ func _ready() -> void:
 	await _test_ground_petrify()
 	await _test_release_resets()
 	await _test_wall_blocks()
+	await _test_aim_up()
 	await _test_mid_air_and_stand()
 
 	print("sim_gaze: %s" % ("ALL PASS" if _failures == 0 else "%d FAILED" % _failures))
@@ -101,6 +102,34 @@ func _test_wall_blocks() -> void:
 	_check("pillar blocks line of sight", is_instance_valid(dummy))
 	dummy.queue_free()
 	await _frames(2)
+
+
+## v2 aimed gaze: an enemy up and ahead (about 45 degrees) is out of a level cone, and
+## inside it once she tilts up; letting go of the tilt brings the cone level again.
+func _test_aim_up() -> void:
+	_check("aim_up action exists (added by Controls)", InputMap.has_action(&"aim_up"))
+	var dummy: Enemy = _spawn_still_dummy(Vector2(700, 418), -1)
+	_place_player(Vector2(560, 568), 1)  # clear of PlatformA, which would block the view
+	Input.action_press("gaze")
+	await _frames(45)
+	Input.action_release("gaze")
+	_check("level gaze misses an enemy up on a ledge", is_instance_valid(dummy))
+	await _frames(5)
+	Input.action_press("aim_up")
+	Input.action_press("gaze")
+	await _frames(60)
+	_check("cone is tilted up to the limit", is_equal_approx(_player.gaze_aim, deg_to_rad(Balance.GAZE_AIM_UP_DEG)))
+	Input.action_release("gaze")
+	Input.action_release("aim_up")
+	_check("aiming up petrifies it", not is_instance_valid(dummy))
+	await _frames(30)
+	_check("the tilt settles back to level", is_zero_approx(_player.gaze_aim))
+	Input.action_press("move_down")
+	await _frames(30)
+	Input.action_release("move_down")
+	_check("down tilts the cone below level", is_equal_approx(_player.gaze_aim, -deg_to_rad(Balance.GAZE_AIM_DOWN_DEG)))
+	await _frames(30)
+	await _clear_statues()
 
 
 ## A jumping dummy frozen in the air hangs there, and the player can land on it.

@@ -31,6 +31,10 @@ var _fingers: Dictionary = {}
 ## Finger indexes whose press began as a double tap: while such a finger stays on a
 ## direction button, the sprint action is held too.
 var _sprint_fingers: Dictionary = {}
+## Finger index -> where that finger landed, for fingers that began on the gaze button.
+## Such a finger keeps holding gaze wherever it slides, and how far it has moved up or
+## down from that spot steers the aim (Controls.set_touch_aim).
+var _gaze_origin: Dictionary = {}
 ## Seconds of play time counted in physics steps (so sims and slow devices agree), and the
 ## clock reading when a finger last lifted off each direction button (for the double-tap window).
 var _clock: float = 0.0
@@ -133,6 +137,9 @@ func _input(event: InputEvent) -> void:
 		if touch.pressed:
 			var pressed_action: StringName = _button_at(touch.position)
 			_fingers[touch.index] = pressed_action
+			if pressed_action == ACTION_GAZE:
+				_gaze_origin[touch.index] = touch.position
+				Controls.set_touch_aim(0.0)
 			# A second press on the same direction soon after the last lift = sprint.
 			var since_lift: float = _clock - float(_last_lift.get(pressed_action, -1000.0))
 			if _is_direction(pressed_action) and since_lift <= Balance.TOUCH_DOUBLE_TAP_WINDOW:
@@ -145,11 +152,17 @@ func _input(event: InputEvent) -> void:
 				_last_lift[lifted_action] = _clock
 			_fingers.erase(touch.index)
 			_sprint_fingers.erase(touch.index)
+			_gaze_origin.erase(touch.index)
+			if _gaze_origin.is_empty():
+				Controls.clear_touch_aim()
 		_refresh_actions()
 	elif event is InputEventScreenDrag:
 		# A thumb that slides onto another button takes the press with it.
 		var drag := event as InputEventScreenDrag
-		if _fingers.has(drag.index):
+		if _gaze_origin.has(drag.index):
+			# A thumb that began on gaze stays on gaze; its up/down travel tilts the cone.
+			Controls.set_touch_aim(_aim_from_drag(_gaze_origin[drag.index], drag.position))
+		elif _fingers.has(drag.index):
 			var slid_to: StringName = _button_at(drag.position)
 			# Sliding onto a different button ends the sprint (it is tied to one direction).
 			if slid_to != _fingers[drag.index]:
@@ -215,8 +228,19 @@ func _release_all() -> void:
 	_refresh_actions()
 
 
+## Turn a gaze thumb's travel into an aim from -1 (down) to 1 (up). Screen y grows
+## downward, so moving up gives a positive number. The first TOUCH_AIM_DEADZONE_PX do
+## nothing; TOUCH_AIM_FULL_PX gives the full tilt.
+func _aim_from_drag(origin: Vector2, now: Vector2) -> float:
+	var up: float = origin.y - now.y
+	var past: float = maxf(absf(up) - Balance.TOUCH_AIM_DEADZONE_PX, 0.0)
+	return signf(up) * minf(past / (Balance.TOUCH_AIM_FULL_PX - Balance.TOUCH_AIM_DEADZONE_PX), 1.0)
+
+
 ## Forget every finger and every pending double tap.
 func _clear_fingers() -> void:
+	_gaze_origin.clear()
+	Controls.clear_touch_aim()
 	_fingers.clear()
 	_sprint_fingers.clear()
 	_last_lift.clear()

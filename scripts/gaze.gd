@@ -2,6 +2,7 @@
 ## Purpose: Medusa's petrifying gaze. While the player is in State.GAZE it shows
 ## the gold cone, and every enemy inside it with a clear line of sight gains
 ## petrify progress. Leaving the cone, a blocked view or letting go resets it.
+## v2: the cone tilts up or down with Player.gaze_aim, so she can look at a ledge.
 ## The cone is an Area2D on the gaze layer that only sees enemies; walls and
 ## statues block it through a raycast (Balance.GAZE_LOS_MASK).
 extends Area2D
@@ -26,8 +27,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# The cone is symmetric, so turning it half a circle mirrors it (no negative scale on physics shapes).
-	rotation = 0.0 if _player.facing > 0 else PI
+	# The cone is symmetric, so turning it half a circle mirrors it (no negative scale on
+	# physics shapes). On top of that comes her tilt: in Godot a negative angle points up
+	# when facing right, so the tilt is subtracted there and added when facing left.
+	rotation = -_player.gaze_aim if _player.facing > 0 else PI + _player.gaze_aim
 	var active: bool = _player.state == Player.State.GAZE
 	# Log the start of each gaze (where and which way): Perseus replays the last ones.
 	if active and not _cone.visible:
@@ -35,6 +38,7 @@ func _physics_process(delta: float) -> void:
 		RunLedger.log_event("gaze", {
 			"position": [_player.global_position.x, _player.global_position.y],
 			"facing": _player.facing,
+			"aim_deg": rad_to_deg(_player.gaze_aim),
 			"level": RunLedger.level,
 		})
 	_cone.visible = active

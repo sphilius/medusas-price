@@ -23,6 +23,10 @@ func _process(delta: float) -> void:
 	var player := get_parent() as Player
 	if player != null:
 		var target := Vector2(player.facing * Balance.CAMERA_LOOKAHEAD_PX, 0.0)
+		# v2: standing still or gazing, tilting the aim also leans the camera that way.
+		if player.state in [Player.State.IDLE, Player.State.GAZE]:
+			var aim: float = Controls.aim_axis()
+			target.y = -aim * (Balance.CAMERA_LOOK_UP_PX if aim > 0.0 else Balance.CAMERA_LOOK_DOWN_PX)
 		_look = _look.lerp(target, minf(Balance.CAMERA_LOOKAHEAD_EASE * delta, 1.0))
 	var jitter := Vector2.ZERO
 	if _time_left > 0.0:

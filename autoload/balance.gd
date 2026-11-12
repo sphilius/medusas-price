@@ -84,6 +84,17 @@ const GAZE_CONE_ALPHA: float = 0.35
 const GAZE_ARC_SEGMENTS: int = 8
 ## Line-of-sight ray mask: anything on these layers blocks the gaze.
 const GAZE_LOS_MASK: int = PHYS_WORLD | PHYS_STATUES | PHYS_SIGHT
+## v2 aimed gaze: how far the cone tilts up and down from level (degrees), and how fast
+## it swings there (degrees per second). Up reaches archers on ledges; down covers steps.
+const GAZE_AIM_UP_DEG: float = 55.0
+const GAZE_AIM_DOWN_DEG: float = 30.0
+const GAZE_AIM_SPEED_DEG: float = 240.0
+## Dead zone for actions Controls adds in code (sticks must pass this to count as held).
+const CONTROLS_DEADZONE: float = 0.4
+## Touch gaze button: a thumb dragged this far up or down from where it landed (px) gives
+## a full tilt; the first few px do nothing, so a plain press stays level.
+const TOUCH_AIM_FULL_PX: float = 110.0
+const TOUCH_AIM_DEADZONE_PX: float = 16.0
 
 # ---------------------------------------------------------------------------
 # Game feel
@@ -118,6 +129,10 @@ const WHIP_SMEAR_S: float = 0.1
 ## Camera look-ahead toward where she faces (px) and how fast it eases (1/s).
 const CAMERA_LOOKAHEAD_PX: float = 56.0
 const CAMERA_LOOKAHEAD_EASE: float = 3.0
+## v2: the camera also leans up or down (px) while she tilts her gaze, standing or gazing,
+## so what she is aiming at is on screen.
+const CAMERA_LOOK_UP_PX: float = 90.0
+const CAMERA_LOOK_DOWN_PX: float = 60.0
 ## Vignette by portrait stage: radius where the dark starts (0 = centre, 1 = corner)
 ## and how dark the corners get, from stage 1 to stage 5.
 const VIGNETTE_SHADER: String = "res://shaders/vignette.gdshader"

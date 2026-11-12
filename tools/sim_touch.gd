@@ -29,6 +29,7 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await _test_buttons_and_multitouch()
 	await _test_slide_and_miss()
+	await _test_gaze_drag_aim()
 	await _test_double_tap_sprint()
 	await _test_hide_on_key()
 	await _test_portrait_pause()
@@ -100,6 +101,26 @@ func _test_buttons_and_multitouch() -> void:
 		_check("button for %s presses it" % pair[1], Input.is_action_pressed(pair[1]))
 		await _finger(0, pair[0], false)
 		_check("and releases it", not Input.is_action_pressed(pair[1]))
+
+
+## v2: a thumb that lands on gaze and drags up or down steers the aim and keeps holding
+## gaze wherever it goes (it never slides onto another button); lifting it ends both.
+func _test_gaze_drag_aim() -> void:
+	await _finger(0, Balance.TOUCH_GAZE_POS, true)
+	_check("a plain press on gaze aims level", Input.is_action_pressed("gaze") \
+			and Controls.touch_aiming and is_zero_approx(Controls.aim_axis()))
+	await _drag(0, Balance.TOUCH_GAZE_POS + Vector2(0.0, -Balance.TOUCH_AIM_DEADZONE_PX * 0.5))
+	_check("a few px of thumb wobble still aims level", is_zero_approx(Controls.aim_axis()))
+	await _drag(0, Balance.TOUCH_GAZE_POS + Vector2(0.0, -Balance.TOUCH_AIM_FULL_PX))
+	_check("dragging up gives full upward aim", is_equal_approx(Controls.aim_axis(), 1.0))
+	await _drag(0, Balance.TOUCH_JUMP_POS)
+	_check("the gaze thumb never slides onto another button", Input.is_action_pressed("gaze") \
+			and not Input.is_action_pressed("jump"))
+	_check("dragging below where it landed aims down", Controls.aim_axis() < 0.0)
+	await _finger(0, Balance.TOUCH_JUMP_POS, false)
+	_check("lifting ends the gaze and the touch aim", not Input.is_action_pressed("gaze") \
+			and not Controls.touch_aiming)
+	await _release_everything()
 
 
 ## Sliding a thumb moves the press; touching nothing presses nothing; the hit area is
