@@ -1,9 +1,9 @@
 ## key_hint.gd (root script of scenes/ui/key_hint.tscn)
-## Purpose: a wordless in-world control hint, placed in a level where an action is first
-## needed. It shows an action icon (eye = gaze, snake = whip, ...) above one or more
-## key-caps. CLAUDE.md allows key-cap letters (A, D, J, K, S); Space and Shift are
-## drawn as blank wide keys (Shift with an up arrow), so no word ever appears.
-## On a touch screen only the icon shows (the on-screen buttons carry the same icons).
+## Purpose: an in-world control hint, placed in a level where an action is first needed.
+## It shows an action icon (eye = gaze, snake = whip, ...) above one or more key-caps,
+## and, since v2, a short line of words under them ("Hold to gaze") from strings.csv.
+## Arrow keys are drawn as triangles; Space and Shift are wide caps with their name.
+## On a touch screen the icon and the words show (the on-screen buttons carry the icons).
 ## The first time the player uses one of its actions, every hint for that action fades
 ## out for good (for this play session), so a returning player is not nagged.
 class_name KeyHint
@@ -15,6 +15,14 @@ extends Node2D
 @export var keys: Array[String] = []
 ## Icon above the caps: a key of Balance.KEY_HINT_ICONS ("left", "gaze", ...), or "".
 @export var icon_name: String = ""
+## strings.csv key of the words under the caps. Empty = worked out from the first action
+## ("gaze" gives HINT_GAZE; on touch HINT_GAZE_TOUCH wins if the table has it). A key
+## the table does not have shows no words.
+@export var label_key: String = ""
+
+## Cap names drawn as a triangle, and cap names drawn wide with their word.
+const ARROW_KEYS: Dictionary = {"left": Vector2.LEFT, "right": Vector2.RIGHT, "up": Vector2.UP, "down": Vector2.DOWN}
+const WORD_KEYS: Dictionary = {"space": "KEY_SPACE", "shift": "KEY_SHIFT"}
 
 ## Actions already used this session. `static var` is shared by every KeyHint, so a
 ## hint placed later in the game knows the player has already learned that action.
@@ -22,6 +30,8 @@ static var _used: Dictionary = {}
 
 var _icon: Texture2D = null
 var _touch: bool = false
+## The translated words under the caps ("" = none).
+var _words: String = ""
 var _fading: bool = false
 
 
@@ -37,7 +47,22 @@ func _ready() -> void:
 	var path: String = Balance.KEY_HINT_ICONS.get(icon_name, "")
 	if path != "" and ResourceLoader.exists(path):
 		_icon = load(path)
+	_words = _find_words()
 	queue_redraw()  # ask Godot to call _draw() on the next frame
+
+
+## Look the words up in the string table. tr() returns the key itself when the table has
+## no entry, which is how a missing line is told apart from a real one.
+func _find_words() -> String:
+	var key: String = label_key
+	if key == "" and not actions.is_empty():
+		key = "HINT_" + String(actions[0]).to_upper()
+		if _touch and tr(key + "_TOUCH") != key + "_TOUCH":
+			key += "_TOUCH"
+	if key == "":
+		return ""
+	var words: String = tr(key)
+	return "" if words == key else words
 
 
 ## Polls the actions each frame. Polling (not _unhandled_input) is deliberate: the
@@ -72,7 +97,7 @@ func _draw() -> void:
 	var row_w: float = 0.0
 	if not _touch:
 		for key: String in keys:
-			var w: float = Balance.KEY_HINT_WIDE_CAP_W if key.length() > 1 else cap_h
+			var w: float = cap_h if key.length() == 1 or ARROW_KEYS.has(key) else Balance.KEY_HINT_WIDE_CAP_W
 			widths.append(w)
 			row_w += w
 		row_w += gap * maxf(0.0, keys.size() - 1)
@@ -82,6 +107,7 @@ func _draw() -> void:
 		var scale_factor: float = Balance.KEY_HINT_ICON_H / float(_icon.get_height())
 		var size := Vector2(_icon.get_width(), _icon.get_height()) * scale_factor
 		draw_texture_rect(_icon, Rect2(Vector2(-size.x * 0.5, icon_bottom - size.y), size), false)
+	_draw_words()
 	if _touch:
 		return
 	# The key-caps.
@@ -89,6 +115,19 @@ func _draw() -> void:
 	for i in keys.size():
 		_draw_cap(Rect2(x, -cap_h, widths[i], cap_h), keys[i])
 		x += widths[i] + gap
+
+
+## The line of words, centred just under the caps, marble with a dark outline so it
+## reads over any background.
+func _draw_words() -> void:
+	if _words == "":
+		return
+	var font: Font = UiText.font()
+	var font_size: int = Balance.KEY_HINT_LABEL_SIZE
+	var width: float = font.get_string_size(_words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var baseline := Vector2(-width * 0.5, Balance.KEY_HINT_GAP + font.get_ascent(font_size))
+	draw_string_outline(font, baseline, _words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Balance.KEY_HINT_LABEL_OUTLINE, Balance.COLOR_BLACK)
+	draw_string(font, baseline, _words, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Balance.COLOR_MARBLE)
 
 
 ## One key-cap: dark rounded key, marble border, and its letter or symbol.
@@ -100,23 +139,19 @@ func _draw_cap(rect: Rect2, key: String) -> void:
 	box.set_corner_radius_all(Balance.KEY_HINT_CORNER)
 	draw_style_box(box, rect)
 	var center: Vector2 = rect.get_center()
-	match key:
-		"space":
-			pass  # a long blank key reads as the space bar on its own
-		"shift":
-			# Outline up arrow (the shift symbol), built from points around the center.
-			var s: float = rect.size.y * 0.3
-			var arrow := PackedVector2Array([
-					center + Vector2(0, -s), center + Vector2(s, 0), center + Vector2(s * 0.45, 0),
-					center + Vector2(s * 0.45, s), center + Vector2(-s * 0.45, s),
-					center + Vector2(-s * 0.45, 0), center + Vector2(-s, 0), center + Vector2(0, -s)])
-			draw_polyline(arrow, Balance.COLOR_MARBLE, 2.0, true)
-		_:
-			# A key-cap letter (allowed by the NO TEXT rule). ThemeDB.fallback_font is
-			# Godot's built-in font, always present in the export.
-			var font: Font = ThemeDB.fallback_font
-			var font_size: int = Balance.KEY_HINT_FONT_SIZE
-			var text_size: Vector2 = font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-			var baseline := Vector2(center.x - text_size.x * 0.5,
-					center.y + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
-			draw_string(font, baseline, key, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Balance.COLOR_MARBLE)
+	if ARROW_KEYS.has(key):
+		# An arrow key: a filled triangle pointing the way the key does.
+		var way: Vector2 = ARROW_KEYS[key]
+		var s: float = rect.size.y * 0.28
+		draw_colored_polygon(PackedVector2Array([
+				center + way * s, center - way * s + way.orthogonal() * s, center - way * s - way.orthogonal() * s]),
+				Balance.COLOR_MARBLE)
+		return
+	# A letter, or the name of a wide key (Space, Shift) from the string table.
+	var text: String = tr(WORD_KEYS[key]) if WORD_KEYS.has(key) else key
+	var font: Font = UiText.font()
+	var font_size: int = Balance.KEY_HINT_FONT_SIZE
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var baseline := Vector2(center.x - text_size.x * 0.5,
+			center.y + (font.get_ascent(font_size) - font.get_descent(font_size)) * 0.5)
+	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Balance.COLOR_MARBLE)

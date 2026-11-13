@@ -1,0 +1,24 @@
+keys,en
+HINT_MOVE_LEFT,Move
+HINT_JUMP,Jump (hold for higher)
+HINT_GAZE,Hold to gaze
+HINT_WHIP,Whip
+HINT_RUN,Hold to sprint
+HINT_RUN_TOUCH,Double-tap and hold to sprint
+HINT_MOVE_DOWN,Kneel at a pool to drink
+HINT_AIM_UP,Aim the gaze up
+ACTION_MOVE_LEFT,Left
+ACTION_MOVE_RIGHT,Right
+ACTION_JUMP,Jump
+ACTION_RUN,Sprint (hold)
+ACTION_WHIP,Whip
+ACTION_GAZE,Gaze (hold)
+ACTION_AIM_UP,Aim up
+ACTION_MOVE_DOWN,Aim down / kneel
+KEY_SPACE,Space
+KEY_SHIFT,Shift
+PAUSE_RESUME,Resume
+PAUSE_RESTART,Restart level
+PAUSE_QUIT,Quit to title
+PAUSE_MUSIC,Music
+PAUSE_CAMERA,Webcam stare

@@ -26,6 +26,12 @@ func _ready() -> void:
 	add_child(_room)
 	_touch = _room.get_node("TouchControls")
 	_player = _room.get_node("Player")
+	# No enemies in this sim: it is about fingers and buttons. Left in, the hoplites walk
+	# over during the long button tests and can kill her; her respawn then lands in the
+	# middle of the "walks right" check further down and fails it at random.
+	for child in _room.get_children():
+		if child is Enemy:
+			child.queue_free()
 	await get_tree().physics_frame
 	await _test_buttons_and_multitouch()
 	await _test_slide_and_miss()

@@ -841,6 +841,11 @@ const KEY_HINT_GAP: float = 3.0
 const KEY_HINT_ICON_H: float = 18.0
 ## Letter size on a cap, and the cap's border width and corner radius, px.
 const KEY_HINT_FONT_SIZE: int = 11
+## v2 words: the line under a hint's key-caps (px, before the camera zoom), its outline,
+## and the outline on UiText labels (px).
+const KEY_HINT_LABEL_SIZE: int = 10
+const KEY_HINT_LABEL_OUTLINE: int = 3
+const TEXT_OUTLINE_PX: int = 4
 const KEY_HINT_BORDER: int = 1
 const KEY_HINT_CORNER: int = 3
 ## Cap fill: bodies-in-motion black, slightly see-through.
@@ -868,8 +873,13 @@ const PAUSE_DIM: float = 0.72
 const PAUSE_BUTTON_SIZE: float = 110.0
 const PAUSE_BUTTONS_Y: float = 0.28
 ## The controls legend: height on screen, spacing (fraction of screen width), scale.
-const PAUSE_LEGEND_Y: float = 0.72
-const PAUSE_LEGEND_STEP: float = 0.12
+const PAUSE_LEGEND_Y: float = 0.61
+const PAUSE_LEGEND_STEP: float = 0.2
+## v2: the legend is two rows (this many hints per row, this far apart as a fraction of
+## screen height), and each round button has a word under it (px).
+const PAUSE_LEGEND_PER_ROW: int = 4
+const PAUSE_LEGEND_ROW_GAP: float = 0.24
+const PAUSE_LABEL_SIZE: int = 18
 const PAUSE_LEGEND_SCALE: float = 2.25
 
 ## Webcam stare mode (web/shell.html + scripts/webcam_stare.gd). MediaPipe scores how

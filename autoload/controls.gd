@@ -14,6 +14,12 @@ var touch_aiming: bool = false
 ## That thumb's aim: -1 (fully down) to 1 (fully up). Only read while touch_aiming.
 var touch_aim: float = 0.0
 
+## Keys that KeyHint draws as a shape or a word instead of a letter (see key_labels).
+const KEY_NAMES: Dictionary = {
+	KEY_SPACE: "space", KEY_SHIFT: "shift",
+	KEY_LEFT: "left", KEY_RIGHT: "right", KEY_UP: "up", KEY_DOWN: "down",
+}
+
 
 func _ready() -> void:
 	_bind(&"aim_up", [_key(KEY_W), _key(KEY_UP), _pad(JOY_BUTTON_DPAD_UP), _stick(JOY_AXIS_LEFT_Y, -1.0)])
@@ -31,6 +37,24 @@ func aim_axis() -> float:
 	if touch_aiming:
 		return touch_aim
 	return Input.get_axis(&"move_down", &"aim_up")
+
+
+## The keyboard keys bound to `action` right now, as KeyHint cap names: a letter ("K"),
+## or "space", "shift", "left", "right", "up", "down". Read from the live InputMap, so a
+## rebound key shows up in every hint and in the pause legend without further work.
+func key_labels(action: StringName) -> Array[String]:
+	var labels: Array[String] = []
+	if not InputMap.has_action(action):
+		return labels
+	for event: InputEvent in InputMap.action_get_events(action):
+		var key := event as InputEventKey
+		if key == null:
+			continue
+		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+		var label: String = KEY_NAMES.get(code, OS.get_keycode_string(code))
+		if not labels.has(label):
+			labels.append(label)
+	return labels
 
 
 ## The touch gaze button reports its thumb's tilt here (see touch_controls.gd).

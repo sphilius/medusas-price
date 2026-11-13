@@ -6,7 +6,7 @@ If a step fails, fix it, re-export, and start the checklist again from step 1.
 ## 1. Automated checks (on this PC, about 10 minutes)
 
 - [ ] All sims pass. In Git Bash from the project root, run `bash tools/run_sims.sh`. The last line must read `0 sim(s) failed`.
-- [ ] The no-text audit is clean. Run `godot --headless --path . --script res://tools/no_text_audit.gd`. The last line must read `0 hit(s)`; the only ALLOWED lines are the key-cap letters in `key_hint.gd`.
+- [ ] The text audit is clean. Run `godot --headless --path . --script res://tools/text_audit.gd`. The last line must read `0 hit(s)`: every word on screen comes from `text/strings.csv`. (v1 used `no_text_audit.gd`.)
 - [ ] Release export. Run `godot --headless --path . --export-release "Web" build/itch_web/index.html`. Under about 45 MB is fine; the engine `.wasm` alone is about 38 MB.
 
 ## 2. Release build has no debug features

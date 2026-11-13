@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-013 | 2026-11-12 | v2: words on screen. String table, UiText, worded hints, pause legend from live bindings, text audit, screenshot tool | Made |
 | D-012 | 2026-11-12 | v2: aimed gaze (tilt up 55, down 30), Controls autoload, Z/X and gamepad bindings, touch drag-aim | Made |
 | D-011 | 2026-11-12 | v2.0 is a separate release: text allowed, narrative prologue, Android first, AI voice, upgrades stay; webcam and live vase cut from Android | Made |
 | D-010 | 2026-11-05 | One single-use pool per level; readable Perseus fight | Made |
@@ -18,6 +19,15 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-013 · Words on screen (step A2) · Made
+- **Table:** `text/strings.csv` (columns `keys,en`), imported by Godot into `strings.en.translation` and registered in project.godot. The `.translation` file is git-ignored, so a fresh clone needs one editor open or `godot --headless --import` before the words show.
+- **UiText** autoload hands out the font (the engine font until `text/font.ttf` exists) and house-style Labels.
+- **Hints:** a KeyHint now shows a line of words under its caps, worked out from its first action (`HINT_GAZE` = "Hold to gaze"; `_TOUCH` variants win on touch). Arrow keys draw as triangles, Space and Shift carry their names. No level scene had to change.
+- **Pause menu:** each round button is named; the legend is two rows built from `Controls.key_labels(action)`, so it always shows the real bindings (K and X, J and Z, W and Up...).
+- **Tools:** `text_audit.gd` (missing keys, unused keys, text typed outside the table) replaces the no-text audit; `sim_text` checks the table, the live caps and the hint words; `tools/shot.tscn` saves level and pause screenshots for a visual check.
+- **Test fix:** `sim_touch` removed its room's enemies only before the last test, so a hoplite could kill her earlier and her respawn landed inside the "walks right" check at random. They are removed at the start now.
+- Not chosen yet: the lettering font. Not done: settings, title screen and subtitles (A3 to A5, step C).
 
 ## D-012 · Aimed gaze and the Controls autoload · Made
 Jam feedback: the most repeated playtest request was looking up to petrify archers on ledges, and a rater called gaze on K "really mean".

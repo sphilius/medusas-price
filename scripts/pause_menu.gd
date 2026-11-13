@@ -1,5 +1,7 @@
 ## pause_menu.gd (built in code by GameFlow; not a scene)
-## Purpose: the wordless pause menu. Esc or P, or the small two-bar button in the top
+## v2: each round button has its name under it and the legend is built from the live
+## key bindings (Controls.key_labels), two rows, each with its action's name.
+## Purpose: the pause menu. Esc or P, or the small two-bar button in the top
 ## right corner (for mouse and touch), pauses a level and shows:
 ##   - four round buttons, standard symbols: return to the game (the bent arrow of the
 ##     Enter key), restart this level (circular arrow; the portrait keeps its cracks,
@@ -14,6 +16,17 @@ extends CanvasLayer
 
 ## What each round button draws (see _draw_icon).
 enum Icon { RESUME, RESTART, QUIT, MUSIC, CAMERA }
+## The strings.csv key of the word under each round button.
+const ICON_WORDS: Dictionary = {
+	Icon.RESUME: "PAUSE_RESUME", Icon.RESTART: "PAUSE_RESTART", Icon.QUIT: "PAUSE_QUIT",
+	Icon.MUSIC: "PAUSE_MUSIC", Icon.CAMERA: "PAUSE_CAMERA",
+}
+## The legend, in reading order: [icon name ("" = none), input action]. The key-caps come
+## from the action's live bindings and the words from ACTION_<ACTION> in strings.csv.
+const LEGEND: Array = [
+	["left", &"move_left"], ["right", &"move_right"], ["jump", &"jump"], ["", &"run"],
+	["whip", &"whip"], ["gaze", &"gaze"], ["", &"aim_up"], ["down", &"move_down"],
+]
 
 ## Everything shown while paused (hidden otherwise).
 var _panel: Control = null
@@ -66,6 +79,11 @@ func _build_panel() -> void:
 		b.pressed.connect(_on_button.bind(icons[i]))
 		_panel.add_child(b)
 		_buttons.append(b)
+		# The button's name, centred under it (a box as wide as the button plus its gap).
+		var word: Label = UiText.label(ICON_WORDS[icons[i]], Balance.PAUSE_LABEL_SIZE)
+		word.position = b.position + Vector2(-gap * 0.5, size + 6.0)
+		word.size = Vector2(size + gap, Balance.PAUSE_LABEL_SIZE + 8.0)
+		_panel.add_child(word)
 	# Focus neighbours: left/right arrows (ui_left / ui_right) move between buttons.
 	for i in _buttons.size():
 		_buttons[i].focus_neighbor_left = _buttons[(i - 1 + _buttons.size()) % _buttons.size()].get_path()
@@ -76,20 +94,21 @@ func _build_panel() -> void:
 ## The controls legend: one KeyHint (icon over key-caps) per action, in a row. Its
 ## `actions` list is left empty so the hints never fade out here.
 func _build_legend(screen: Vector2) -> void:
-	var rows: Array = [
-		["left", ["A"]], ["right", ["D"]], ["jump", ["space"]],
-		["whip", ["J"]], ["gaze", ["K"]], ["down", ["S"]],
-	]
+	var per_row: int = Balance.PAUSE_LEGEND_PER_ROW
 	var step: float = screen.x * Balance.PAUSE_LEGEND_STEP
-	var x: float = screen.x * 0.5 - step * (rows.size() - 1) * 0.5
-	for row: Array in rows:
+	var left: float = screen.x * 0.5 - step * (per_row - 1) * 0.5
+	for i in LEGEND.size():
+		var action: StringName = LEGEND[i][1]
 		var hint: KeyHint = load("res://scenes/ui/key_hint.tscn").instantiate()
-		hint.icon_name = row[0]
-		hint.keys.assign(row[1])
-		hint.position = Vector2(x, screen.y * Balance.PAUSE_LEGEND_Y)
+		hint.icon_name = LEGEND[i][0]
+		hint.keys.assign(Controls.key_labels(action))
+		hint.label_key = "ACTION_" + String(action).to_upper()
+		@warning_ignore("integer_division")
+		var row: int = i / per_row
+		hint.position = Vector2(left + (i % per_row) * step,
+				screen.y * (Balance.PAUSE_LEGEND_Y + row * Balance.PAUSE_LEGEND_ROW_GAP))
 		hint.scale = Vector2.ONE * Balance.PAUSE_LEGEND_SCALE
 		_panel.add_child(hint)
-		x += step
 
 
 ## A flat round Button of `size` px whose picture is drawn by `painter` (a Callable
