@@ -3,6 +3,8 @@
 ## opens the pause menu and saves another. Needs a real renderer, so not --headless:
 ##   SHOT_DIR=/some/folder godot --path . res://tools/shot.tscn
 ## (on a machine with no screen, put xvfb-run in front). Pictures: level.png, pause.png.
+## To try a lettering font without installing it, also set SHOT_FONT to a .ttf or .otf
+## file anywhere on disk: the pictures are drawn with it instead of UiText's font.
 extends Node
 
 
@@ -10,6 +12,14 @@ func _ready() -> void:
 	var dir: String = OS.get_environment("SHOT_DIR")
 	if dir == "":
 		dir = OS.get_user_data_dir()
+	var font_path: String = OS.get_environment("SHOT_FONT")
+	if font_path != "":
+		var trial := FontFile.new()
+		if trial.load_dynamic_font(font_path) == OK:
+			UiText._font = trial
+			# Labels made before this line (the pause menu's) took the old font: swap it.
+			for node: Node in GameFlow.find_children("*", "Label", true, false):
+				(node as Label).add_theme_font_override(&"font", trial)
 	var level: Node = load(GameFlow.ORDER[1]).instantiate()
 	add_child(level)
 	GameFlow._begin_level(1)  # so the pause menu agrees we are in a level
