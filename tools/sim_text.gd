@@ -35,7 +35,8 @@ func _ready() -> void:
 	add_child(hint)
 	await get_tree().process_frame
 	_check("a gaze hint says 'Hold to gaze'", hint._words == "Hold to gaze")
-	_check("UiText hands out a font", UiText.font() != null)
+	_check("the lettering font is Caesar Dressing", UiText.font().resource_path == UiText.FONT_PATH)
+	_check("the reading font is Alegreya Sans", UiText.body_font().resource_path == UiText.BODY_FONT_PATH)
 	print("sim_text: %s" % ("ALL PASS" if _failures == 0 else "%d FAILED" % _failures))
 	get_tree().quit(_failures)
 

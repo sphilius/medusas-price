@@ -1,23 +1,38 @@
 ## ui_text.gd (autoload "UiText")
-## Purpose: the one place that says which font the game's words are drawn in. v2 allows
-## text (CLAUDE.md, "Text"), and every script that draws or labels words asks here, so
-## swapping in the vase-lettering font later is a one-file change: drop it at FONT_PATH.
-## Until that file exists the engine's built-in font is used, which is always exported.
+## Purpose: the one place that says which fonts the game's words are drawn in. v2 allows
+## text (CLAUDE.md, "Text"), and every script that draws or labels words asks here.
+## Two fonts, chosen 2026-11-13 (DEVLOG D-014), both under the SIL Open Font License
+## (licence texts sit beside the files in res://text/fonts/):
+##   - Caesar Dressing: the painted, vase-style capitals for SHORT words: prompts, button
+##     names, plaque titles. It has capitals only and a Greek-looking E, so it is tiring
+##     in a full sentence.
+##   - Alegreya Sans: the plain, easy face for anything long (subtitles, descriptions)
+##     and for single key-cap letters, where a letter must not be mistaken for another.
+## If a font file is missing the engine's built-in font is used, which is always exported.
 ## The words themselves never live in scripts: they come from res://text/strings.csv
 ## through tr() and a table key.
 extends Node
 
-## Where the game's lettering font goes when it is chosen (a .ttf or .otf).
-const FONT_PATH: String = "res://text/font.ttf"
+## The lettering font for short words, and the reading font for long text and key-caps.
+const FONT_PATH: String = "res://text/fonts/CaesarDressing-Regular.ttf"
+const BODY_FONT_PATH: String = "res://text/fonts/AlegreyaSans-Regular.ttf"
 
 var _font: Font = null
+var _body_font: Font = null
 
 
-## The font for all on-screen words.
+## The lettering font: short on-screen words (prompts, button names, plaque titles).
 func font() -> Font:
 	if _font == null:
 		_font = load(FONT_PATH) if ResourceLoader.exists(FONT_PATH) else ThemeDB.fallback_font
 	return _font
+
+
+## The reading font: subtitles, longer text, and the letters on key-caps.
+func body_font() -> Font:
+	if _body_font == null:
+		_body_font = load(BODY_FONT_PATH) if ResourceLoader.exists(BODY_FONT_PATH) else ThemeDB.fallback_font
+	return _body_font
 
 
 ## A Label set up in the house style: this font, `size` px, marble, centred. `key` is a

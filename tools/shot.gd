@@ -17,6 +17,7 @@ func _ready() -> void:
 		var trial := FontFile.new()
 		if trial.load_dynamic_font(font_path) == OK:
 			UiText._font = trial
+			UiText._body_font = trial
 			# Labels made before this line (the pause menu's) took the old font: swap it.
 			for node: Node in GameFlow.find_children("*", "Label", true, false):
 				(node as Label).add_theme_font_override(&"font", trial)

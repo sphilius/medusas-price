@@ -149,7 +149,9 @@ func _draw_cap(rect: Rect2, key: String) -> void:
 		return
 	# A letter, or the name of a wide key (Space, Shift) from the string table.
 	var text: String = tr(WORD_KEYS[key]) if WORD_KEYS.has(key) else key
-	var font: Font = UiText.font()
+	# Key-caps use the plain reading font: a cap must show the letter exactly as it is
+	# printed on the keyboard, and the lettering font draws some capitals the Greek way.
+	var font: Font = UiText.body_font()
 	var font_size: int = Balance.KEY_HINT_FONT_SIZE
 	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var baseline := Vector2(center.x - text_size.x * 0.5,
