@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-015 | 2026-11-28 | v2 web build on GitHub Pages (gh-pages branch, tools/deploy_pages.ps1) | Made |
 | D-014 | 2026-11-13 | Fonts: Caesar Dressing for short words, Alegreya Sans for long text and key-caps | Made |
 | D-013 | 2026-11-12 | v2: words on screen. String table, UiText, worded hints, pause legend from live bindings, text audit, screenshot tool | Made |
 | D-012 | 2026-11-12 | v2: aimed gaze (tilt up 55, down 30), Controls autoload, Z/X and gamepad bindings, touch drag-aim | Made |
@@ -20,6 +21,14 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-015 · GitHub Pages · Made
+Playable at https://sphilius.github.io/medusas-price/ (HTTPS, so phones load it with no Chrome flag).
+- `tools/deploy_pages.ps1` exports the Web preset, stages `build/web` plus `.nojekyll` in a temp folder, commits it as one commit naming the source branch and commit, and force-pushes it to `gh-pages`. Pages serves that branch from `/`. Force-pushing one commit keeps 40 MB builds from piling up in the repo history.
+- Works because the Web preset has `variant/thread_support=false`: no SharedArrayBuffer, so the cross-origin isolation headers Pages cannot send are not needed.
+- Pages caches files for up to 10 minutes; hard-refresh after a deploy.
+- The run vase's Worker only accepts `https://*.itch.zone` (ALLOWED_ORIGINS in worker/wrangler.toml), so on Pages the vase always falls back to the hand-made one. Adding `https://sphilius.github.io` there and redeploying the Worker would enable it.
+- First deploy: v2 @ 490fb35, 2026-11-28.
 
 ## D-014 · Fonts · Made
 Six candidates were rendered in the real pause menu (Marcellus, Cinzel, Caesar Dressing, Alegreya Sans, Forum, GFS Neohellenic). The thin inscription faces lost their strokes under the dark outline at hint size. Sasha approved the pairing on 2026-11-13:
