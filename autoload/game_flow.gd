@@ -24,6 +24,11 @@ const ORDER: Array[String] = [
 ## Names for the ledger (same order as ORDER).
 const NAMES: Array[String] = ["intro", "level_1_temple", "level_2_cliffs", "level_3_cave", "boss", "vase", "museum", "ending"]
 
+## ORDER indexes: the four playable levels, and the ending (which clears the save).
+const FIRST_LEVEL: int = 1
+const LAST_LEVEL: int = 4
+const ENDING: int = 7
+
 ## Index in ORDER of the scene we are in, or -1 for a scene that is not in the list.
 var current_index: int = -1
 
@@ -182,8 +187,24 @@ func _begin_level(index: int) -> void:
 	_level_start_ms = Time.get_ticks_msec()
 	if index == 0:
 		RunLedger.start_run()  # a new run begins at the intro
+		PortraitState.reset_run()  # (v1 never did, so a second run started aged)
 	RunLedger.set_level(index)
 	RunLedger.log_event("level_start", {"level": index, "name": NAMES[index]})
+	if index >= FIRST_LEVEL and index <= LAST_LEVEL:
+		SaveGame.save_level_start(index)  # resume point: the start of this level
+	elif index == ENDING:
+		SaveGame.clear()  # the run is over: nothing left to resume
+
+
+## Resume the saved run: restore the portrait and ledger, then go to the saved level.
+## Returns false (and does nothing) if there is no save. The title screen calls it.
+func continue_run() -> bool:
+	var index: int = SaveGame.restore()
+	if index < FIRST_LEVEL:
+		return false
+	current_index = -1  # leaving the title: no level_end entry for it in the restored ledger
+	go_to(index)
+	return true
 
 
 ## Write a "level_end" event with how many seconds we spent in this scene. Called just

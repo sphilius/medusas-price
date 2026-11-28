@@ -56,6 +56,10 @@ Run 300 px/s, ground accel 2400 px/s², gravity 1800 px/s², jump apex about 2 B
 
 `Settings` autoload (`res://autoload/settings.gd`): hold or toggle gaze, music and effects volume (buses `Music` and `Sfx`), two rebindable keyboard keys per action, saved to `user://settings.cfg`. Read the gaze input through `Controls.gaze_held()`, never `Input.is_action_pressed("gaze")`. Every new sound player sets `bus = Settings.SFX_BUS` (music uses `Music`). Sims (anything under `res://tools/`) always run on the defaults.
 
+## Save and resume (v2)
+
+`SaveGame` autoload (`res://autoload/save_game.gd`): one slot, written when a level starts (level, portrait, run ledger). `GameFlow.continue_run()` resumes it at that level's start. The ending clears it. Never save mid-level without solving the free-heal problem (DEVLOG D-017).
+
 ## Whip (J or Z), snake hair
 
 - Reach 2 BL in a slight fan of 3 to 5 snakes.

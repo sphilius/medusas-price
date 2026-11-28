@@ -125,6 +125,18 @@ func mend(n: int) -> void:
 		ward_changed.emit(ward)
 
 
+## A resumed run (SaveGame.restore): put the portrait back as it was saved, clamped to
+## valid values, and tell the HUD and music.
+func restore(saved_stage: int, saved_cracks: int, saved_ward: int) -> void:
+	is_dead = false
+	stage = clampi(saved_stage, 1, Balance.PORTRAIT_STAGE_COUNT)
+	cracks_in_stage = clampi(saved_cracks, 0, threshold(stage) - 1)
+	ward = clampi(saved_ward, 0, Balance.SHARD_WARD_MAX)
+	stage_changed.emit(stage)
+	cracked.emit(cracks_in_stage)
+	ward_changed.emit(ward)
+
+
 ## Back on her feet after dying: Balance.DEATH_RESPAWN_STAGE with 0 cracks.
 func reset_after_death() -> void:
 	_set_fresh(Balance.DEATH_RESPAWN_STAGE)

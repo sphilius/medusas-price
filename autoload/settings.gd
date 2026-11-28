@@ -46,7 +46,7 @@ var _save_serial: int = 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # the settings screen is used while paused
-	persist = not _is_dev_scene()
+	persist = not is_dev_scene()
 	_ensure_bus(MUSIC_BUS)
 	_ensure_bus(SFX_BUS)
 	_defaults = _read_input_map()
@@ -218,8 +218,8 @@ func _ensure_bus(bus_name: StringName) -> void:
 	AudioServer.set_bus_send(AudioServer.bus_count - 1, &"Master")
 
 
-## True when the scene being run is a dev tool or sim (res://tools/...).
-func _is_dev_scene() -> bool:
+## True when the scene being run is a dev tool or sim (res://tools/...). SaveGame asks too.
+func is_dev_scene() -> bool:
 	for arg: String in OS.get_cmdline_args():
 		if arg.begins_with("res://tools/"):
 			return true

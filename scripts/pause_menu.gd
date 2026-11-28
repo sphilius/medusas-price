@@ -142,6 +142,21 @@ func _round_button(size: float, painter: Callable) -> Button:
 	return b
 
 
+## The window or tab lost focus, or the app went to the background (a phone call, the
+## home button, another tab): open the menu so the game waits for the player.
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		pause_for_focus_loss()
+
+
+## Open the menu unless it (or the settings screen) is already up, or we are not in a level.
+func pause_for_focus_loss() -> void:
+	if _panel == null or _panel.visible or (_settings != null and _settings.visible):
+		return
+	if _can_open():
+		toggle()
+
+
 ## Esc or P toggles the menu (Esc is Godot's built-in "ui_cancel" action).
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey

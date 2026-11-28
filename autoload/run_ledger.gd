@@ -26,6 +26,24 @@ func start_run() -> void:
 	_start_ms = Time.get_ticks_msec()
 
 
+## Seconds since start_run() (a resumed run counts the time before the break too).
+func elapsed() -> float:
+	return (Time.get_ticks_msec() - _start_ms) / 1000.0
+
+
+## A resumed run (SaveGame.restore): take back the saved events and carry on the clock
+## from `elapsed_s`, so new events follow the old ones in time. Bad JSON leaves an
+## empty ledger (the run still plays; the vase and museum just show less).
+func restore(json: String, elapsed_s: float) -> void:
+	_events.clear()
+	var parsed: Variant = JSON.parse_string(json)
+	if parsed is Array:
+		for entry: Variant in parsed:
+			if entry is Dictionary:
+				_events.append(entry)
+	_start_ms = Time.get_ticks_msec() - int(maxf(elapsed_s, 0.0) * 1000.0)
+
+
 func set_level(value: int) -> void:
 	level = value
 
