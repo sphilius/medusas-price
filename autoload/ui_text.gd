@@ -35,13 +35,14 @@ func body_font() -> Font:
 	return _body_font
 
 
-## A Label set up in the house style: this font, `size` px, marble, centred. `key` is a
-## strings.csv key; the Label translates it itself and follows a language change.
-func label(key: String, size: int) -> Label:
+## A Label set up in the house style: the lettering font (or with `body`, the reading
+## font), `size` px, marble, centred. `key` is a strings.csv key; the Label translates
+## it itself and follows a language change.
+func label(key: String, size: int, body: bool = false) -> Label:
 	var node := Label.new()
 	node.text = key
 	node.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	node.add_theme_font_override(&"font", font())
+	node.add_theme_font_override(&"font", body_font() if body else font())
 	node.add_theme_font_size_override(&"font_size", size)
 	node.add_theme_color_override(&"font_color", Balance.COLOR_MARBLE)
 	node.add_theme_color_override(&"font_outline_color", Balance.COLOR_BLACK)

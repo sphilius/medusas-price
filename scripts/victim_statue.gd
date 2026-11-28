@@ -40,6 +40,7 @@ func _ready() -> void:
 	_grind = AudioStreamPlayer2D.new()
 	_grind.stream = Fx.grind_stream
 	_grind.volume_db = Balance.GRIND_SFX_VOLUME_DB
+	_grind.bus = Settings.SFX_BUS
 	_grind.attenuation = Balance.GRIND_SFX_ATTENUATION
 	add_child(_grind)
 

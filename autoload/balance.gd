@@ -880,6 +880,30 @@ const PAUSE_LEGEND_STEP: float = 0.2
 const PAUSE_LEGEND_PER_ROW: int = 4
 const PAUSE_LEGEND_ROW_GAP: float = 0.24
 const PAUSE_LABEL_SIZE: int = 18
+# --- Settings (autoload/settings.gd, scripts/settings_menu.gd) ---
+## Seconds after the last change before the settings file is written.
+const SETTINGS_SAVE_DELAY_S: float = 0.5
+## A volume slider at 0 sets its bus to this linear level (about -80 dB, silent).
+const SETTINGS_MIN_LINEAR: float = 0.0001
+## Volume sliders move in these steps (0 to 1).
+const SETTINGS_SLIDER_STEP: float = 0.05
+## The effects slider plays a sample sound at most this often (s).
+const SETTINGS_SAMPLE_GAP_S: float = 0.15
+## Layout (px): panel width and inner margin, the name column, the controls, key
+## buttons and the action-name column in the key grid, row height, gaps.
+const SETTINGS_PANEL_W: float = 860.0
+const SETTINGS_PANEL_MARGIN: float = 26.0
+const SETTINGS_LABEL_W: float = 220.0
+const SETTINGS_CONTROL_W: float = 340.0
+const SETTINGS_KEY_W: float = 92.0
+const SETTINGS_ACTION_W: float = 170.0
+const SETTINGS_BUTTON_H: float = 40.0
+const SETTINGS_ROW_GAP: int = 10
+## Font sizes (px): title, setting names and buttons, key names, the note line.
+const SETTINGS_TITLE_SIZE: int = 32
+const SETTINGS_LABEL_SIZE: int = 22
+const SETTINGS_KEY_SIZE: int = 18
+const SETTINGS_NOTE_SIZE: int = 17
 const PAUSE_LEGEND_SCALE: float = 2.25
 
 ## Webcam stare mode (web/shell.html + scripts/webcam_stare.gd). MediaPipe scores how

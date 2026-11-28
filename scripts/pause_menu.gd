@@ -15,11 +15,11 @@ class_name PauseMenu
 extends CanvasLayer
 
 ## What each round button draws (see _draw_icon).
-enum Icon { RESUME, RESTART, QUIT, MUSIC, CAMERA }
+enum Icon { RESUME, RESTART, QUIT, MUSIC, SETTINGS, CAMERA }
 ## The strings.csv key of the word under each round button.
 const ICON_WORDS: Dictionary = {
 	Icon.RESUME: "PAUSE_RESUME", Icon.RESTART: "PAUSE_RESTART", Icon.QUIT: "PAUSE_QUIT",
-	Icon.MUSIC: "PAUSE_MUSIC", Icon.CAMERA: "PAUSE_CAMERA",
+	Icon.MUSIC: "PAUSE_MUSIC", Icon.SETTINGS: "PAUSE_SETTINGS", Icon.CAMERA: "PAUSE_CAMERA",
 }
 ## The legend, in reading order: [icon name ("" = none), input action]. The key-caps come
 ## from the action's live bindings and the words from ACTION_<ACTION> in strings.csv.
@@ -36,6 +36,10 @@ var _corner: Button = null
 var _buttons: Array[Button] = []
 ## Name of the audio bus the Music autoload plays on (muted by the music button).
 const MUSIC_BUS: StringName = &"Music"
+## The settings screen (opened by the gear button) and the legend's hints, kept so the
+## legend can be rebuilt when a key is rebound.
+var _settings: SettingsMenu = null
+var _legend: Array[Node] = []
 
 
 ## _ready: build the corner button and the (hidden) menu. process_mode ALWAYS keeps
@@ -50,6 +54,10 @@ func _ready() -> void:
 	add_child(_corner)
 	_build_panel()
 	_panel.visible = false
+	_settings = SettingsMenu.new()
+	add_child(_settings)
+	_settings.closed.connect(_on_settings_closed)
+	Settings.changed.connect(func() -> void: _build_legend(get_viewport().get_visible_rect().size))
 	_refresh_corner()
 	Events.level_started.connect(func(_i: int) -> void: _refresh_corner())
 
@@ -66,7 +74,7 @@ func _build_panel() -> void:
 	_panel.add_child(dim)
 	var size: float = Balance.PAUSE_BUTTON_SIZE
 	var gap: float = size * 0.5
-	var icons: Array[Icon] = [Icon.RESUME, Icon.RESTART, Icon.QUIT, Icon.MUSIC]
+	var icons: Array[Icon] = [Icon.RESUME, Icon.RESTART, Icon.QUIT, Icon.MUSIC, Icon.SETTINGS]
 	var webcam: WebcamStare = _webcam()
 	if webcam != null and webcam.is_ready():
 		icons.append(Icon.CAMERA)
@@ -94,6 +102,9 @@ func _build_panel() -> void:
 ## The controls legend: one KeyHint (icon over key-caps) per action, in a row. Its
 ## `actions` list is left empty so the hints never fade out here.
 func _build_legend(screen: Vector2) -> void:
+	for old: Node in _legend:
+		old.queue_free()
+	_legend.clear()
 	var per_row: int = Balance.PAUSE_LEGEND_PER_ROW
 	var step: float = screen.x * Balance.PAUSE_LEGEND_STEP
 	var left: float = screen.x * 0.5 - step * (per_row - 1) * 0.5
@@ -109,6 +120,7 @@ func _build_legend(screen: Vector2) -> void:
 				screen.y * (Balance.PAUSE_LEGEND_Y + row * Balance.PAUSE_LEGEND_ROW_GAP))
 		hint.scale = Vector2.ONE * Balance.PAUSE_LEGEND_SCALE
 		_panel.add_child(hint)
+		_legend.append(hint)
 
 
 ## A flat round Button of `size` px whose picture is drawn by `painter` (a Callable
@@ -141,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Open or close. Opening is only allowed inside a level and not mid-transition.
 func toggle() -> void:
+	if _settings != null and _settings.visible:
+		return  # the settings screen handles Esc itself (back to this menu)
 	if _panel.visible:
 		_close()
 	elif _can_open():
@@ -182,10 +196,19 @@ func _on_button(icon: Icon) -> void:
 			if bus >= 0:
 				AudioServer.set_bus_mute(bus, not AudioServer.is_bus_mute(bus))
 			_buttons[3].queue_redraw()
+		Icon.SETTINGS:
+			_panel.visible = false
+			_settings.open()
 		Icon.CAMERA:
 			var webcam: WebcamStare = _webcam()
 			if webcam != null:
 				webcam.toggle()
+
+
+## Back from the settings screen: show this menu again, focus on the gear.
+func _on_settings_closed() -> void:
+	_panel.visible = true
+	_buttons[Icon.SETTINGS].grab_focus()
 
 
 ## The webcam stare node GameFlow adds (null if missing).
@@ -244,6 +267,18 @@ func _draw_icon(b: Button, icon: Icon) -> void:
 			var bus: int = AudioServer.get_bus_index(MUSIC_BUS)
 			if bus >= 0 and AudioServer.is_bus_mute(bus):
 				b.draw_line(c + Vector2(-s * 0.26, -s * 0.26), c + Vector2(s * 0.26, s * 0.26), Balance.COLOR_GOLD, s * 0.07)
+		Icon.SETTINGS:
+			# A gear: eight teeth around a wheel, with a hole in the middle.
+			var r_in: float = s * 0.18
+			var r_out: float = s * 0.27
+			b.draw_circle(c, r_in, col)
+			for i in 8:
+				var dir: Vector2 = Vector2.from_angle(TAU * i / 8.0)
+				var side: Vector2 = dir.orthogonal() * s * 0.05
+				b.draw_colored_polygon(PackedVector2Array([
+					c + dir * r_in * 0.9 - side, c + dir * r_out - side * 0.8,
+					c + dir * r_out + side * 0.8, c + dir * r_in * 0.9 + side]), col)
+			b.draw_circle(c, s * 0.075, Balance.COLOR_BLACK)
 		Icon.CAMERA:
 			# A camera: body, viewfinder bump, round lens. Off or failed: a gold slash.
 			# Loading: a gold lens ring. On: a gold ring with a gold eye in the lens.

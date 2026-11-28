@@ -14,6 +14,15 @@ var touch_aiming: bool = false
 ## That thumb's aim: -1 (fully down) to 1 (fully up). Only read while touch_aiming.
 var touch_aim: float = 0.0
 
+## Toggle-gaze mode (Settings.gaze_toggle): true from one gaze press to the next.
+var _gaze_latched: bool = false
+
+## strings.csv keys for the key names that are words rather than letters.
+const KEY_WORDS: Dictionary = {
+	"space": "KEY_SPACE", "shift": "KEY_SHIFT",
+	"left": "KEY_LEFT", "right": "KEY_RIGHT", "up": "KEY_UP", "down": "KEY_DOWN",
+}
+
 ## Keys that KeyHint draws as a shape or a word instead of a letter (see key_labels).
 const KEY_NAMES: Dictionary = {
 	KEY_SPACE: "space", KEY_SHIFT: "shift",
@@ -29,6 +38,37 @@ func _ready() -> void:
 	_bind(&"whip", [_key(KEY_Z)])
 	_bind(&"gaze", [_key(KEY_X), _pad(JOY_BUTTON_B), _pad(JOY_BUTTON_RIGHT_SHOULDER)])
 	_bind(&"run", [_pad(JOY_BUTTON_LEFT_SHOULDER)])
+	Events.level_started.connect(func(_index: int) -> void: release_gaze_latch())
+
+
+## Toggle mode: each new gaze press flips the latch. Autoloads process before the level,
+## so Player reads an up-to-date gaze_held() in the same physics frame.
+func _physics_process(_delta: float) -> void:
+	if Settings.gaze_toggle and Input.is_action_just_pressed(&"gaze"):
+		_gaze_latched = not _gaze_latched
+
+
+## Is the player asking to gaze? Hold mode: while the gaze input is held. Toggle mode:
+## from one press to the next. (In toggle mode the webcam stare toggles too: each time
+## the eyes open wide counts as a press.)
+func gaze_held() -> bool:
+	if Settings.gaze_toggle:
+		return _gaze_latched
+	return Input.is_action_pressed(&"gaze")
+
+
+## End a toggled gaze (a whip, a hit, death, a new level or a settings change).
+func release_gaze_latch() -> void:
+	_gaze_latched = false
+
+
+## How a key looks on a button: a letter, or its name from strings.csv ("Space", "Left").
+## KEY_NONE (an empty slot) shows SETTINGS_KEY_NONE.
+func key_display(code: int) -> String:
+	if code == KEY_NONE:
+		return tr("SETTINGS_KEY_NONE")
+	var label: String = _label_for(code as Key)
+	return tr(KEY_WORDS[label]) if KEY_WORDS.has(label) else label
 
 
 ## How far the player wants the gaze tilted: -1 = fully down, 0 = level, 1 = fully up.
@@ -51,10 +91,15 @@ func key_labels(action: StringName) -> Array[String]:
 		if key == null:
 			continue
 		var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-		var label: String = KEY_NAMES.get(code, OS.get_keycode_string(code))
+		var label: String = _label_for(code)
 		if not labels.has(label):
 			labels.append(label)
 	return labels
+
+
+## A key's cap name: "space", "left"... for KEY_NAMES, else its letter ("K").
+func _label_for(code: Key) -> String:
+	return KEY_NAMES.get(code, OS.get_keycode_string(code))
 
 
 ## The touch gaze button reports its thumb's tilt here (see touch_controls.gd).

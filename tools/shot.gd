@@ -2,7 +2,7 @@
 ## (scene: tools/shot.tscn). It loads level 1, saves one picture of the opening view,
 ## opens the pause menu and saves another. Needs a real renderer, so not --headless:
 ##   SHOT_DIR=/some/folder godot --path . res://tools/shot.tscn
-## (on a machine with no screen, put xvfb-run in front). Pictures: level.png, pause.png.
+## (on a machine with no screen, put xvfb-run in front). Pictures: level.png, pause.png, settings.png.
 ## To try a lettering font without installing it, also set SHOT_FONT to a .ttf or .otf
 ## file anywhere on disk: the pictures are drawn with it instead of UiText's font.
 extends Node
@@ -34,6 +34,9 @@ func _ready() -> void:
 		menu.toggle()
 		await get_tree().create_timer(0.3, true).timeout
 		await _save(dir.path_join("pause.png"))
+		menu._on_button(PauseMenu.Icon.SETTINGS)
+		await get_tree().create_timer(0.3, true).timeout
+		await _save(dir.path_join("settings.png"))
 	get_tree().paused = false
 	get_tree().quit()
 

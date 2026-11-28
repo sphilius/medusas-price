@@ -59,6 +59,7 @@ var _rotate_tween: Tween = null
 ## Here: build the six buttons and the rotate picture, listen for window resizes, and
 ## decide whether this device gets the buttons at all.
 func _ready() -> void:
+	add_to_group(&"touch_controls")  # the settings screen hides key rebinding while these are in use
 	layer = Balance.TOUCH_LAYER
 	# Keep listening while the portrait picture has the game paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS

@@ -111,7 +111,7 @@ func _physics_process(delta: float) -> void:
 	_update_gaze_aim(delta)
 	# Gaze roots Medusa while held: she brakes, still falls, and cannot turn.
 	# Releasing K hands control back to the normal locomotion states.
-	if Input.is_action_pressed("gaze") and can_gaze():
+	if Controls.gaze_held() and can_gaze():
 		enter_state(State.GAZE)
 	elif state == State.GAZE:
 		_update_locomotion_state(0.0)
@@ -339,6 +339,9 @@ func enter_state(new_state: State) -> void:
 	# Gazing, a new lash, a hit or death make the snakes let go of a wall.
 	if new_state in [State.WHIP, State.GAZE, State.HURT, State.DEAD]:
 		_end_cling()
+	# A lash, a hit or death also ends a toggled gaze (Settings.gaze_toggle).
+	if new_state in [State.WHIP, State.HURT, State.DEAD]:
+		Controls.release_gaze_latch()
 
 
 ## False while whipping (anticipation through recovery), hurt or dead.

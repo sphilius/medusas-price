@@ -48,6 +48,22 @@ func _ready() -> void:
 	if path != "" and ResourceLoader.exists(path):
 		_icon = load(path)
 	_words = _find_words()
+	_refresh_keys()
+	Settings.changed.connect(_refresh_keys)
+
+
+## A hint placed in a level (it has `actions`) shows the first key bound to each of its
+## actions right now, so a rebound key shows here too. The pause legend sets its own
+## `keys` and has no `actions`, so it is left alone.
+func _refresh_keys() -> void:
+	if not actions.is_empty():
+		var live: Array[String] = []
+		for action: StringName in actions:
+			var labels: Array[String] = Controls.key_labels(action)
+			if not labels.is_empty() and not live.has(labels[0]):
+				live.append(labels[0])
+		if not live.is_empty():
+			keys = live
 	queue_redraw()  # ask Godot to call _draw() on the next frame
 
 
@@ -57,8 +73,8 @@ func _find_words() -> String:
 	var key: String = label_key
 	if key == "" and not actions.is_empty():
 		key = "HINT_" + String(actions[0]).to_upper()
-		if _touch and tr(key + "_TOUCH") != key + "_TOUCH":
-			key += "_TOUCH"
+	if key != "" and _touch and tr(key + "_TOUCH") != key + "_TOUCH":
+		key += "_TOUCH"
 	if key == "":
 		return ""
 	var words: String = tr(key)

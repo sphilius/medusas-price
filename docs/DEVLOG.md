@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-016 | 2026-11-28 | Settings (step A3): hold or toggle gaze, two rebindable keys per action, music and effects volume, saved to user://settings.cfg | Made |
 | D-015 | 2026-11-28 | v2 web build on GitHub Pages (gh-pages branch, tools/deploy_pages.ps1) | Made |
 | D-014 | 2026-11-13 | Fonts: Caesar Dressing for short words, Alegreya Sans for long text and key-caps | Made |
 | D-013 | 2026-11-12 | v2: words on screen. String table, UiText, worded hints, pause legend from live bindings, text audit, screenshot tool | Made |
@@ -21,6 +22,16 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-016 · Settings (step A3) · Made
+Opened from a new gear button in the pause menu (`scripts/settings_menu.gd`, built in code).
+- **Settings autoload** (`autoload/settings.gd`, loads after Controls): `gaze_toggle`, `music_volume`, `sfx_volume`, and per action two keyboard keys. Saved to `user://settings.cfg` (IndexedDB on the web) half a second after the last change, and on closing the screen. Scenes under `res://tools/` (every sim) use the defaults and never read or write the file.
+- **Toggle gaze:** `Controls.gaze_held()` replaces the raw input read in Player. In toggle mode one press starts the gaze and the next stops it; a lash, a hit, death, a new level or changing the setting ends it. On touch a tap toggles, but drag-aim still needs the thumb down. The webcam stare also toggles in this mode (each wide-eyed moment is a press).
+- **Rebinding:** two slots per action (main and alternate) for the eight game actions. A key already in use swaps with the slot's old key; a change that would leave an action with no key is refused with a note; Esc and P stay reserved for pausing. Gamepad and touch bindings are fixed. Level hints and the pause legend follow the live keys. The key grid is hidden while the touch buttons are in use.
+- **Volume:** a new `Sfx` bus carries every effect (Fx players and the statue grind); Settings creates `Music` and `Sfx` at start-up. The pause menu's music button still mutes on top of the slider.
+- **Touch legend words:** pause legend entries use `_TOUCH` variants on touch screens ("Sprint: double-tap and hold", "Aim: drag the eye up or down").
+- **Checks:** `sim_settings` (toggle gaze, rebinding with swap, refusals and reset, buses, save and load through a scratch file, the screen's key capture and Esc). The screenshot tool now also saves `settings.png`.
+- Not done: the title screen does not open Settings yet (step A5). Slider and toggle styling is plain.
 
 ## D-015 · GitHub Pages · Made
 Playable at https://sphilius.github.io/medusas-price/ (HTTPS, so phones load it with no Chrome flag).

@@ -159,6 +159,7 @@ func _add_player(stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
 	player.volume_db = volume_db
+	player.bus = Settings.SFX_BUS  # the effects volume slider
 	add_child(player)
 	return player
 

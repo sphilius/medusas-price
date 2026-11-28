@@ -68,6 +68,7 @@ static func from_enemy(enemy: Enemy) -> Statue:
 	statue._grind = AudioStreamPlayer2D.new()
 	statue._grind.stream = Fx.grind_stream
 	statue._grind.volume_db = Balance.GRIND_SFX_VOLUME_DB
+	statue._grind.bus = Settings.SFX_BUS
 	statue._grind.attenuation = Balance.GRIND_SFX_ATTENUATION
 	statue.add_child(statue._grind)
 

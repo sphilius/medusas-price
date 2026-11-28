@@ -22,3 +22,26 @@ PAUSE_RESTART,Restart level
 PAUSE_QUIT,Quit to title
 PAUSE_MUSIC,Music
 PAUSE_CAMERA,Webcam stare
+PAUSE_SETTINGS,Settings
+SETTINGS_TITLE,Settings
+SETTINGS_GAZE,Gaze
+SETTINGS_GAZE_HOLD,Hold
+SETTINGS_GAZE_TOGGLE,Tap to toggle
+SETTINGS_MUSIC,Music
+SETTINGS_EFFECTS,Effects
+SETTINGS_KEYS,Keys
+SETTINGS_PRESS_KEY,Press a key
+SETTINGS_KEY_NONE,None
+SETTINGS_RESET_KEYS,Reset keys
+SETTINGS_BACK,Back
+SETTINGS_KEYS_HINT,Press the new key. Esc cancels.
+SETTINGS_KEY_RESERVED,Esc and P are kept for pausing.
+SETTINGS_KEY_ONLY,"That key is the only one for {action}, so it stays."
+KEY_LEFT,Left
+KEY_RIGHT,Right
+KEY_UP,Up
+KEY_DOWN,Down
+ACTION_RUN_TOUCH,Sprint: double-tap and hold
+ACTION_AIM_UP_TOUCH,Aim: drag the eye up or down
+ACTION_MOVE_DOWN_TOUCH,Kneel at a pool
+ACTION_GAZE_TOUCH,Gaze (hold the eye)

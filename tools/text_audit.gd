@@ -33,6 +33,9 @@ func _initialize() -> void:
 		var lines: PackedStringArray = body.split("\n")
 		for i in lines.size():
 			for hit: RegExMatch in tr_call.search_all(lines[i]):
+				# tr("ACTION_" + name) builds its key at run time: the literal is only a prefix.
+				if DYNAMIC.has(hit.get_string(1)):
+					continue
 				if not keys.has(hit.get_string(1)):
 					print("MISSING KEY  %s:%d  %s" % [path, i + 1, hit.get_string(1)])
 					bad += 1
