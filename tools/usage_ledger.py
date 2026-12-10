@@ -275,6 +275,8 @@ def update_ledger(session_id, transcript_path, folder, effort=None, event="Stop"
     if effort:
         rec["effort_configured"] = effort
     rec["hook_events"] = (rec.get("hook_events") or 0) + (1 if event else 0)
+    if event == "Stop":  # one Stop per turn; SessionEnd is not a turn
+        rec["turns"] = (rec.get("turns") or 0) + 1
     rec["last_event"] = event
     stamps = set(rec.get("timestamps") or [])
 
@@ -282,7 +284,13 @@ def update_ledger(session_id, transcript_path, folder, effort=None, event="Stop"
         reqs, prompts, tstamps, n_sub = collect(transcript_path)
         old = rec.get("requests") or {}
         for k, v in reqs.items():
-            # Replace, not merge: a rescan of the same file sees every chunk.
+            # Keep the largest counters seen in any scan, so a partial
+            # transcript can never lower what was already recorded.
+            prev = old.get(k)
+            if prev:
+                v = dict(v)
+                for c in TOKEN_KEYS + ("tools",):
+                    v[c] = max(prev.get(c) or 0, v.get(c) or 0)
             old[k] = v
         rec["requests"] = old
         rec.setdefault("prompts", {}).update(prompts)
@@ -293,7 +301,7 @@ def update_ledger(session_id, transcript_path, folder, effort=None, event="Stop"
         # No transcript on disk: the hook firing is the only clock we have,
         # so each turn end becomes a timestamp. Token fields stay null.
         if event:
-            stamps.add(now_iso())
+            stamps.add(now_iso())  # turn end or session end
         if not rec.get("requests"):
             rec["transcript_status"] = "missing"
             rec["transcript_path_given"] = bool(transcript_path)
@@ -337,7 +345,7 @@ def report(folder):
             r.get("environment", ""),
             ", ".join(sorted(s.get("models") or {})) or "UNKNOWN",
             r.get("effort_configured") or "UNKNOWN",
-            fmt(r.get("hook_events")),
+            fmt(r.get("turns")),
             fmt(s.get("human_prompts")), fmt(s.get("requests")), fmt(s.get("tool_calls")),
             fmt(s.get("input")), fmt(s.get("cache_write_5m")), fmt(s.get("cache_write_1h")),
             fmt(s.get("cache_read")), fmt(s.get("output")),
