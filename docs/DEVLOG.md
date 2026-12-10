@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-011 | 2026-12-10 | Every Claude Code session logs its token and time totals to a usage ledger | Proposed |
 | D-010 | 2026-11-05 | One single-use pool per level; readable Perseus fight | Made |
 | D-009 | 2026-11-05 | Whip kills (4-6 lashes), parry and snake finisher | Made |
 | D-008 | 2026-11-05 | Full platformer kit and all three levels rebuilt as teach/test/twist rooms | Made |
@@ -16,6 +17,14 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-011 · Usage ledger for every Claude session · Proposed
+Sasha wants every thread measured automatically, because cloud thread machines are wiped with their transcripts. A Stop hook (and SessionEnd, where it fires) in `.claude/settings.json` runs `tools/usage_ledger.py` after every turn. It reads only metadata from the session transcript (usage counters, model, timestamps, entry types, never message text) and writes `<session_id>.json`: input, 5 min and 1 h cache writes, cache reads, output, requests deduped by request id, tool calls, subagent requests, human prompts, active and wall minutes, autonomous episode lengths, and the configured effort.
+- **Where it goes:** cloud threads write to the shared project folder `medusas-price/ops/usage/`, which outlives the machine. PCs write to `ops/usage/` in the repo (gitignored; the PC keeps its own transcripts anyway). `MEDUSA_USAGE_DIR` overrides both.
+- **Why not commit it to git:** a Stop hook fires every turn, so committing would add a commit per turn to every PR and fight the cloud's own unpushed-commit check. The shared folder costs nothing per turn, but it is not versioned.
+- **Why one file per session:** many threads write at once, and a network mount gives "last write wins" on one shared file. Each run merges with the existing file by request id, so a partial transcript never erases or double counts.
+- **Known gap:** on 2026-12-10 a cloud thread's machine held no transcript (the model loop runs off the machine). There the hook still logs turns, timestamps and effort, sets `transcript_status: missing`, and leaves token fields null rather than guessing.
+- `python tools/usage_ledger.py --report` prints the table; `--backfill <files>` records old transcripts from `~/.claude/projects` on the PC.
 
 ## D-010 · Pools and the boss · Made
 Playtest: pools refilled when you stepped out, so you could always heal to stage 1 (the Dorian Gray idea died); the boss took ~15 min because phase 2 was unclear, phase 3 went unnoticed and the echoes meant nothing.

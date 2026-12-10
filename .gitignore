@@ -20,3 +20,7 @@ Thumbs.db
 # Full-quality music masters (about 200 MB); the game uses the OGGs that
 # tools/build_music.py makes from them in audio/music/
 audio/music_src/*.wav
+
+# Usage ledger written on local PCs by tools/usage_ledger.py (cloud threads
+# write to the shared project folder instead)
+ops/usage/
