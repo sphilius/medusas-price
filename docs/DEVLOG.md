@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-018 | 2026-12-11 | Title menu (Continue, New Game, Settings) and ending back-to-title (step A5) | Made |
 | D-017 | 2026-11-28 | Save and resume (step A4): one slot saved at each level start, ledger included; pause on focus loss; new runs reset the portrait | Made |
 | D-016 | 2026-11-28 | Settings (step A3): hold or toggle gaze, two rebindable keys per action, music and effects volume, saved to user://settings.cfg | Made |
 | D-015 | 2026-11-28 | v2 web build on GitHub Pages (gh-pages branch, tools/deploy_pages.ps1) | Made |
@@ -24,12 +25,18 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
 
+## D-018 · Title menu and ending (step A5) · Made
+- **Title card** (`scripts/flow_card.gd`, `title_menu` on `intro.tscn`): three worded buttons under the logo. **Continue** shows only when `SaveGame.has_save()`, sits on top and gets focus; it calls `GameFlow.continue_run()` (if the save turns out unreadable it falls back to New Game). **New Game** clears the save, then plays the story reel and level 1 as before. **Settings** opens the pause menu's settings screen over the title. "Press any key" is gone from the title; mouse, touch, arrows + Enter and a gamepad drive the buttons.
+- **Ending card** (`ending` on `ending.tscn`): a "Back to title" button in the bottom-right corner, where the story reel's skip button sits; any press also goes back, and with no input it returns by itself after `Balance.ENDING_RETURN_S` (20 s). The end reel already had its skip button and the museum already moved on with any press.
+- **UiText.menu_button()**: the settings screen's button look, shared so the title and ending match it. Layout numbers are `Balance.TITLE_*` and `ENDING_*`.
+- **Checks:** `sim_title` (Continue only with a save and focused, Settings opens and closes, New Game clears the save and starts the reel once, ending button heads for the title, Continue restores portrait and ledger and heads for the saved level). The screenshot tool also saves `title.png`, `title_continue.png` and `ending.png`.
+
 ## D-017 · Save and resume (step A4) · Made
 Two-term: **Prediction** a phone session that is interrupted resumes at the level the player was on, without replaying earlier levels. **Regularizer** a resume never lands in a state the level was not built for, and never hands out a free heal. **Heuristic (cut)** resuming mid-level at a pool.
 - **SaveGame autoload** (`autoload/save_game.gd`, loads after PortraitState and RunLedger, before GameFlow): one slot in `user://save.cfg`, written by GameFlow on entering each of the four levels. It holds the level, the portrait as it was on entering (stage, cracks, ward rings) and the run ledger JSON with its clock, so the vase and the museum still show statues made before the break.
-- **Resume** = `GameFlow.continue_run()`: restores portrait and ledger, then loads the saved level from its start. The title screen will call it (step A5); nothing calls it yet.
+- **Resume** = `GameFlow.continue_run()`: restores portrait and ledger, then loads the saved level from its start. The title screen's Continue button calls it (step A5, D-018).
 - **Why not save at pools:** the resume point is the level start, so a pool-time save would return a healed portrait with that level's pool unused again: a free heal for quitting.
-- **Cleared** at the ending; the New Game button (A5) will clear it too. A save from another format version, or a broken file, counts as no save.
+- **Cleared** at the ending; the New Game button (A5) clears it too. A save from another format version, or a broken file, counts as no save.
 - **Pause on focus loss:** the pause menu opens when the window or tab loses focus or the app goes to the background (`NOTIFICATION_APPLICATION_FOCUS_OUT`, `WM_WINDOW_FOCUS_OUT`, `APPLICATION_PAUSED`), inside the levels only.
 - **v1 bug fixed:** `PortraitState.reset_run()` was never called, so quitting to the title (or finishing) and playing again started with the old cracks. The intro now resets the portrait along with the ledger.
 - **Checks:** `sim_save` (round trip, clamping, bad files, GameFlow hooks, new-run reset, focus pause). Sims use a scratch file, never the player's save.

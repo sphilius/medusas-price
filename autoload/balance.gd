@@ -1184,6 +1184,18 @@ const CARD_LOGO: String = "res://art/cards/logo.png"
 ## Where the logo sits on the title card (center, px) and its width on screen (px).
 const CARD_LOGO_CENTER: Vector2 = Vector2(290.0, 340.0)
 const CARD_LOGO_WIDTH: float = 520.0
+## v2 title menu (scripts/flow_card.gd, step A5): the column of worded buttons under the
+## logo. Center x and top y of the column (px), button size (px), gap between buttons
+## (px) and the button font size (px).
+const TITLE_MENU_CENTER_X: float = 290.0
+const TITLE_MENU_TOP: float = 420.0
+const TITLE_BUTTON_SIZE: Vector2 = Vector2(300.0, 56.0)
+const TITLE_BUTTON_GAP: int = 14
+const TITLE_BUTTON_FONT_SIZE: int = 28
+## Ending card (step A5): it goes back to the title by itself after this many seconds,
+## and its "back to title" button sits this far (px) from the bottom-right corner.
+const ENDING_RETURN_S: float = 20.0
+const ENDING_BUTTON_MARGIN: float = 28.0
 ## Victim statue art, one per VictimStatue.Pose (standing, arms raised, crouched,
 ## fleeing). Already drawn as white marble, so no shader is needed. All four share the
 ## standing figure's scale, which makes the standing one VICTIM_BODY_SIZE.y tall.

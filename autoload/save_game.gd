@@ -10,7 +10,7 @@
 ## pool-time save resumed from the level start would hand back a healed portrait with
 ## the pool unused, a free heal for quitting.
 ## Finishing the game (the ending) clears the save. New Game (title screen, step A5)
-## clears it too.
+## clears it too, and Continue there resumes it.
 ## Like Settings, scenes under res://tools/ never read or write the real file.
 extends Node
 

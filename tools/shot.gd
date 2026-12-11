@@ -2,7 +2,9 @@
 ## (scene: tools/shot.tscn). It loads level 1, saves one picture of the opening view,
 ## opens the pause menu and saves another. Needs a real renderer, so not --headless:
 ##   SHOT_DIR=/some/folder godot --path . res://tools/shot.tscn
-## (on a machine with no screen, put xvfb-run in front). Pictures: level.png, pause.png, settings.png.
+## (on a machine with no screen, put xvfb-run in front). Pictures: title.png (no save),
+## title_continue.png (with a save, from a scratch file), ending.png, level.png,
+## pause.png, settings.png.
 ## To try a lettering font without installing it, also set SHOT_FONT to a .ttf or .otf
 ## file anywhere on disk: the pictures are drawn with it instead of UiText's font.
 extends Node
@@ -21,6 +23,7 @@ func _ready() -> void:
 			# Labels made before this line (the pause menu's) took the old font: swap it.
 			for node: Node in GameFlow.find_children("*", "Label", true, false):
 				(node as Label).add_theme_font_override(&"font", trial)
+	await _shoot_cards(dir)
 	var level: Node = load(GameFlow.ORDER[1]).instantiate()
 	add_child(level)
 	GameFlow._begin_level(1)  # so the pause menu agrees we are in a level
@@ -39,6 +42,30 @@ func _ready() -> void:
 		await _save(dir.path_join("settings.png"))
 	get_tree().paused = false
 	get_tree().quit()
+
+
+## The title card without and with a save (a scratch save, never the player's real one),
+## then the ending card. Each card is shown for a moment, saved and removed.
+func _shoot_cards(dir: String) -> void:
+	SaveGame.path = "user://shot_scratch.cfg"
+	SaveGame.persist = true
+	SaveGame.clear()
+	await _shoot_card(GameFlow.ORDER[0], dir.path_join("title.png"))
+	SaveGame.save_level_start(2)
+	await _shoot_card(GameFlow.ORDER[0], dir.path_join("title_continue.png"))
+	SaveGame.clear()
+	SaveGame.persist = false
+	SaveGame.path = SaveGame.PATH
+	await _shoot_card(GameFlow.ORDER[GameFlow.ENDING], dir.path_join("ending.png"))
+
+
+func _shoot_card(scene: String, path: String) -> void:
+	var card: Node = load(scene).instantiate()
+	add_child(card)
+	await get_tree().create_timer(0.3).timeout
+	await _save(path)
+	card.queue_free()
+	await get_tree().process_frame
 
 
 ## Wait for the frame to be drawn, then write the screen to `path`.

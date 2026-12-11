@@ -45,3 +45,7 @@ ACTION_RUN_TOUCH,Sprint: double-tap and hold
 ACTION_AIM_UP_TOUCH,Aim: drag the eye up or down
 ACTION_MOVE_DOWN_TOUCH,Kneel at a pool
 ACTION_GAZE_TOUCH,Gaze (hold the eye)
+TITLE_CONTINUE,Continue
+TITLE_NEW_GAME,New Game
+TITLE_SETTINGS,Settings
+ENDING_TO_TITLE,Back to title

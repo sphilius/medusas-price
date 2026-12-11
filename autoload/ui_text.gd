@@ -35,6 +35,40 @@ func body_font() -> Font:
 	return _body_font
 
 
+## A flat menu Button in the house style (the settings screen's look): dark fill, marble
+## edge, gold edge when hovered, pressed or focused, the lettering font in marble.
+## `key` is a strings.csv key; a Button translates its own text, like the Label below.
+## Used by the title and ending cards (scripts/flow_card.gd).
+func menu_button(key: String, button_size: Vector2, font_size: int) -> Button:
+	var b := Button.new()
+	b.text = key
+	b.custom_minimum_size = button_size
+	b.add_theme_font_override(&"font", font())
+	b.add_theme_font_size_override(&"font_size", font_size)
+	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color"]:
+		b.add_theme_color_override(state, Balance.COLOR_MARBLE)
+	var fill := Color(Balance.COLOR_BLACK, 0.85)
+	b.add_theme_stylebox_override(&"normal", _box(fill, Balance.COLOR_MARBLE, 2))
+	b.add_theme_stylebox_override(&"hover", _box(fill, Balance.COLOR_GOLD, 2))
+	b.add_theme_stylebox_override(&"pressed", _box(fill, Balance.COLOR_GOLD, 2))
+	# The focus box is drawn on top of the normal one, so only its gold edge shows.
+	var focus := _box(Color(0, 0, 0, 0), Balance.COLOR_GOLD, 3)
+	focus.draw_center = false
+	b.add_theme_stylebox_override(&"focus", focus)
+	return b
+
+
+## A rounded box for a Button state: `fill` inside, an `edge_px` wide `edge` border.
+func _box(fill: Color, edge: Color, edge_px: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(edge_px)
+	box.set_corner_radius_all(6)
+	box.set_content_margin_all(6)
+	return box
+
+
 ## A Label set up in the house style: the lettering font (or with `body`, the reading
 ## font), `size` px, marble, centred. `key` is a strings.csv key; the Label translates
 ## it itself and follows a language change.
