@@ -5,6 +5,9 @@
 ## (on a machine with no screen, put xvfb-run in front). Pictures: title.png (no save),
 ## title_continue.png (with a save, from a scratch file), ending.png, level.png,
 ## pause.png, settings.png.
+## Phone layout (step A6): pass a window size with --resolution (1560x720 is a 19.5:9
+## phone, 960x720 a 4:3 tablet), and set SHOT_TOUCH=1 to show the touch buttons and
+## lay the screen out as a phone-sized one (bigger buttons, camera moved in).
 ## To try a lettering font without installing it, also set SHOT_FONT to a .ttf or .otf
 ## file anywhere on disk: the pictures are drawn with it instead of UiText's font.
 extends Node
@@ -23,10 +26,17 @@ func _ready() -> void:
 			# Labels made before this line (the pause menu's) took the old font: swap it.
 			for node: Node in GameFlow.find_children("*", "Label", true, false):
 				(node as Label).add_theme_font_override(&"font", trial)
+	var touch: bool = OS.get_environment("SHOT_TOUCH") == "1"
+	if touch:
+		ScreenFit.force_small = 1  # before the level is made, so its camera zooms in
 	await _shoot_cards(dir)
 	var level: Node = load(GameFlow.ORDER[1]).instantiate()
 	add_child(level)
 	GameFlow._begin_level(1)  # so the pause menu agrees we are in a level
+	if touch:
+		for controls: Node in get_tree().get_nodes_in_group(&"touch_controls"):
+			controls.set_touch_active(true)
+			controls.layout()
 	await get_tree().create_timer(2.0).timeout
 	await _save(dir.path_join("level.png"))
 	var menu: PauseMenu = null

@@ -1192,6 +1192,14 @@ const TITLE_MENU_TOP: float = 420.0
 const TITLE_BUTTON_SIZE: Vector2 = Vector2(300.0, 56.0)
 const TITLE_BUTTON_GAP: int = 14
 const TITLE_BUTTON_FONT_SIZE: int = 28
+## Phone layout (autoload/screen_fit.gd, step A6). A mobile screen shorter than this
+## (inches, held sideways) counts as a phone: touch buttons grow by TOUCH_SCALE and the
+## level camera zooms in by CAMERA_ZOOM so the sprites read bigger. Browsers report no
+## real DPI, so a phone's CSS pixel is taken as 1/WEB_CSS_DPI inch.
+const SCREEN_SMALL_MAX_HEIGHT_IN: float = 4.0
+const SCREEN_SMALL_TOUCH_SCALE: float = 1.25
+const SCREEN_SMALL_CAMERA_ZOOM: float = 1.15
+const SCREEN_WEB_CSS_DPI: float = 160.0
 ## Ending card (step A5): it goes back to the title by itself after this many seconds,
 ## and its "back to title" button sits this far (px) from the bottom-right corner.
 const ENDING_RETURN_S: float = 20.0

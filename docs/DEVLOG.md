@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-019 | 2026-12-13 | Phone layout (step A6): keep_height stretch, ScreenFit autoload, safe areas, bigger touch buttons and closer camera on phones; Android preset at 2.0.0 | Made |
 | D-018 | 2026-12-11 | Title menu (Continue, New Game, Settings) and ending back-to-title (step A5) | Made |
 | D-017 | 2026-11-28 | Save and resume (step A4): one slot saved at each level start, ledger included; pause on focus loss; new runs reset the portrait | Made |
 | D-016 | 2026-11-28 | Settings (step A3): hold or toggle gaze, two rebindable keys per action, music and effects volume, saved to user://settings.cfg | Made |
@@ -24,6 +25,14 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-019 · Phone layout and Android preset (step A6) · Made
+- **Stretch:** `display/window/stretch/aspect = keep_height`. The game is always 720 px tall; a phone wider than 16:9 shows more world to the sides (1560 px at 19.5:9) instead of black bars, and a 4:3 tablet keeps the full 1280 px with bands above and below. Level cameras already had side and bottom limits, and the backgrounds are screen-space, so no level changed.
+- **ScreenFit autoload** (`autoload/screen_fit.gd`): `extra_width()`, `safe_margins()` (Android and iOS display safe area, in game px), `is_small_screen()` (a mobile screen under `SCREEN_SMALL_MAX_HEIGHT_IN` = 4 inches tall held sideways; browsers estimate from the pixel ratio), `touch_scale()`, `camera_zoom()` and a `changed` signal on window resize. Sims fake all of it through `force_size`, `force_margins`, `force_small`.
+- **Follows the screen:** touch buttons pin to their bottom corners (the right cluster moves to the real right edge), step in past a notch, and grow by 1.25 on phones, spreading from their corner so they never overlap; the pause button hugs the real top-right corner and the pause menu centres; the portrait steps in past a left notch; title and ending cards centre the 1280 px painting with black bands; the vase centres. On phones the level camera zooms in a further 1.15x so sprites read bigger.
+- **Android preset:** version 2.0.0 (code 2), arm64, landscape, immersive. No keystore in the repo: the release keystore path and passwords go in Godot's own `.godot/export_credentials.cfg` (git-ignored) when Sasha sets one up. A debug APK exports with the editor's debug keystore (58 MB).
+- **Not done:** no launcher icon yet (Godot warns "No project icon specified"); the release keystore; the keyboard hint shown before the first touch on a phone (hints pick keyboard or touch words when the level loads).
+- **Checks:** `sim_screen_fit` (16:9 positions, wide-screen shift, notch margins, phone-size growth with no overlap and nothing off screen, camera zoom, pause corner, centred title). The screenshot tool takes `--resolution` and `SHOT_TOUCH=1` for phone pictures.
 
 ## D-018 · Title menu and ending (step A5) · Made
 - **Title card** (`scripts/flow_card.gd`, `title_menu` on `intro.tscn`): three worded buttons under the logo. **Continue** shows only when `SaveGame.has_save()`, sits on top and gets focus; it calls `GameFlow.continue_run()` (if the save turns out unreadable it falls back to New Game). **New Game** clears the save, then plays the story reel and level 1 as before. **Settings** opens the pause menu's settings screen over the title. "Press any key" is gone from the title; mouse, touch, arrows + Enter and a gamepad drive the buttons.

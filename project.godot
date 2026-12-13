@@ -21,6 +21,7 @@ boot_splash/image="res://web/splash.png"
 
 Balance="*res://autoload/balance.gd"
 Features="*res://autoload/features.gd"
+ScreenFit="*res://autoload/screen_fit.gd"
 AIClient="*res://autoload/ai_client.gd"
 Events="*res://autoload/events.gd"
 Controls="*res://autoload/controls.gd"
@@ -38,6 +39,7 @@ Music="*res://autoload/music.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_height"
 window/handheld/orientation=4
 
 [internationalization]

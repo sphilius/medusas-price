@@ -77,7 +77,8 @@ static func decode_image(base64: String, mime: String) -> Texture2D:
 func _add_vase(texture: Texture2D) -> Sprite2D:
 	var vase := Sprite2D.new()
 	vase.texture = texture
-	vase.position = Balance.VASE_CENTER
+	# Centred on the real screen width (wider than 1280 on a wide phone, step A6).
+	vase.position = Vector2(get_viewport_rect().size.x * 0.5, Balance.VASE_CENTER.y)
 	vase.scale = Vector2.ONE * (Balance.VASE_HEIGHT / texture.get_height())
 	add_child(vase)
 	return vase

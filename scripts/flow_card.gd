@@ -55,6 +55,7 @@ var _leaving: bool = false
 
 
 func _ready() -> void:
+	_fit_to_screen()
 	if title_menu:
 		_build_title_menu()
 	elif ending:
@@ -104,7 +105,9 @@ func _build_title_menu() -> void:
 	add_child(_menu_layer)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", Balance.TITLE_BUTTON_GAP)
-	column.position = Vector2(Balance.TITLE_MENU_CENTER_X - Balance.TITLE_BUTTON_SIZE.x * 0.5, Balance.TITLE_MENU_TOP)
+	# position.x is this card's shift on a wide screen (see _fit_to_screen), so the
+	# column stays under the logo.
+	column.position = Vector2(position.x + Balance.TITLE_MENU_CENTER_X - Balance.TITLE_BUTTON_SIZE.x * 0.5, Balance.TITLE_MENU_TOP)
 	_menu_layer.add_child(column)
 	if SaveGame.has_save():
 		continue_button = UiText.menu_button("TITLE_CONTINUE", Balance.TITLE_BUTTON_SIZE, Balance.TITLE_BUTTON_FONT_SIZE)
@@ -193,7 +196,8 @@ func _build_ending() -> void:
 	add_child(_menu_layer)
 	title_button = UiText.menu_button("ENDING_TO_TITLE", Balance.TITLE_BUTTON_SIZE, Balance.TITLE_BUTTON_FONT_SIZE)
 	var screen: Vector2 = get_viewport().get_visible_rect().size
-	title_button.position = screen - Balance.TITLE_BUTTON_SIZE - Vector2.ONE * Balance.ENDING_BUTTON_MARGIN
+	title_button.position = screen - Balance.TITLE_BUTTON_SIZE - Vector2.ONE * Balance.ENDING_BUTTON_MARGIN \
+			- Vector2(ScreenFit.safe_margins().y, 0.0)
 	title_button.pressed.connect(back_to_title)
 	_menu_layer.add_child(title_button)
 	title_button.grab_focus.call_deferred()
@@ -205,6 +209,21 @@ func back_to_title() -> void:
 		return
 	_leaving = true
 	GameFlow.go_to(0)
+
+
+## v2 step A6: on a screen wider than 16:9 the 1280 px painting is centred (this whole
+## card moves right by half the extra width) with black bands either side, like a
+## painting hung on a dark wall. A backdrop ColorRect is added first, so it draws behind.
+func _fit_to_screen() -> void:
+	var extra: float = ScreenFit.extra_width()
+	position.x = extra * 0.5
+	if extra <= 0.0:
+		return
+	var backdrop := ColorRect.new()
+	backdrop.color = Balance.COLOR_BLACK
+	backdrop.position = Vector2(-position.x, 0.0)
+	backdrop.size = ScreenFit.size()
+	add_child(backdrop)
 
 
 ## Show the painted card (and the logo, if any). Returns false if the painting is

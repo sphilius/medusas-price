@@ -71,6 +71,10 @@ func _ready() -> void:
 	# Gaze is the power: its ring is gold, like the gaze cone.
 	_build_button(ACTION_GAZE, Balance.TOUCH_GAZE_POS, Balance.TOUCH_ACTION_RADIUS, Balance.COLOR_GOLD)
 	_build_rotate_prompt()
+	# v2 phone layout (step A6): place the buttons for this screen's width, safe area and
+	# size now, and again whenever ScreenFit says the screen changed.
+	layout()
+	ScreenFit.changed.connect(layout)
 	# A signal is the engine telling us "something happened". connect() says "call my
 	# function when it does". Here: whenever the window changes size (e.g. the phone turns).
 	get_tree().root.size_changed.connect(_on_window_resized)
@@ -311,13 +315,43 @@ func _build_button(action: StringName, pos: Vector2, radius: float, ring_color: 
 	root.add_child(icon)
 	_draw_icon(icon, action, radius)
 
-	var entry: Dictionary = {"pos": pos, "radius": radius, "node": root, "disc": disc}
+	# "base_pos"/"base_radius" are the 1280 x 720 design values from Balance; layout()
+	# works out "pos"/"radius" (what the hit test uses) for the real screen from them.
+	var entry: Dictionary = {"pos": pos, "radius": radius, "base_pos": pos, "base_radius": radius, "node": root, "disc": disc}
 	# The direction buttons also carry a hidden gold chevron that shows while sprinting.
 	if _is_direction(action):
 		var mark: Polygon2D = _make_sprint_mark(action == ACTION_RIGHT, radius)
 		root.add_child(mark)
 		entry["sprint_mark"] = mark
 	_buttons[action] = entry
+
+
+## v2 step A6: fit the buttons to the screen. The left-hand buttons (walk, kneel) stay
+## pinned to the bottom-left corner and the right-hand ones (jump, whip, gaze) to the
+## bottom-right corner, so on a wide phone the right cluster moves out to the real
+## right edge instead of floating mid-screen. Each cluster also steps in from the edge
+## by the safe-area margin (notch, rounded corners), and on a phone-sized screen every
+## button is drawn ScreenFit.touch_scale() times larger, spreading out from its corner
+## by the same factor so bigger buttons never overlap.
+func layout() -> void:
+	var scale: float = ScreenFit.touch_scale()
+	var margins: Vector2 = ScreenFit.safe_margins()
+	var height: float = ScreenFit.BASE_SIZE.y
+	var left_corner := Vector2(margins.x, height)
+	var right_corner := Vector2(ScreenFit.BASE_SIZE.x + ScreenFit.extra_width() - margins.y, height)
+	for action: StringName in _buttons:
+		var button: Dictionary = _buttons[action]
+		var base: Vector2 = button["base_pos"]
+		var on_right: bool = base.x > ScreenFit.BASE_SIZE.x * 0.5
+		# The design corner this button was placed from, and where that corner is now.
+		var design_corner := Vector2(ScreenFit.BASE_SIZE.x if on_right else 0.0, height)
+		var corner: Vector2 = right_corner if on_right else left_corner
+		var pos: Vector2 = corner + (base - design_corner) * scale
+		button["pos"] = pos
+		button["radius"] = float(button["base_radius"]) * scale
+		var root: Node2D = button["node"]
+		root.position = pos
+		root.scale = Vector2.ONE * scale
 
 
 ## The second, gold arrow ("double chevron") shown in front of a direction arrow while the

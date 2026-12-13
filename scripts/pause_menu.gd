@@ -30,6 +30,8 @@ const LEGEND: Array = [
 
 ## Everything shown while paused (hidden otherwise).
 var _panel: Control = null
+## The buttons and legend, laid out at 1280 x 720 and centred by _fit_to_screen().
+var _content: Control = null
 ## The small always-visible pause button (top right).
 var _corner: Button = null
 ## The round buttons, kept so focus can start on "resume".
@@ -48,7 +50,6 @@ func _ready() -> void:
 	layer = Balance.HUD_LAYER + 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_corner = _round_button(Balance.PAUSE_CORNER_SIZE, _draw_bars)
-	_corner.position = Vector2(get_viewport().get_visible_rect().size.x - Balance.PAUSE_CORNER_SIZE - Balance.PAUSE_CORNER_MARGIN, Balance.PAUSE_CORNER_MARGIN)
 	_corner.focus_mode = Control.FOCUS_NONE  # clicking it must not steal the keyboard
 	_corner.pressed.connect(toggle)
 	add_child(_corner)
@@ -57,14 +58,20 @@ func _ready() -> void:
 	_settings = SettingsMenu.new()
 	add_child(_settings)
 	_settings.closed.connect(_on_settings_closed)
-	Settings.changed.connect(func() -> void: _build_legend(get_viewport().get_visible_rect().size))
+	Settings.changed.connect(func() -> void: _build_legend(ScreenFit.BASE_SIZE))
+	# v2 phone layout (step A6): place the corner button and centre the menu for this
+	# screen now, and again whenever ScreenFit says the screen changed (signal).
+	_fit_to_screen()
+	ScreenFit.changed.connect(_fit_to_screen)
 	_refresh_corner()
 	Events.level_started.connect(func(_i: int) -> void: _refresh_corner())
 
 
-## The dim backdrop, the three round buttons and the controls legend.
+## The dim backdrop, the round buttons and the controls legend. The backdrop covers
+## the whole screen; the buttons and legend are laid out on the 1280 x 720 design
+## screen inside `_content`, which _fit_to_screen() centres on wider screens.
 func _build_panel() -> void:
-	var screen: Vector2 = get_viewport().get_visible_rect().size
+	var screen: Vector2 = ScreenFit.BASE_SIZE
 	_panel = Control.new()
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_panel)
@@ -72,6 +79,9 @@ func _build_panel() -> void:
 	dim.color = Color(Balance.COLOR_BLACK, Balance.PAUSE_DIM)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(dim)
+	_content = Control.new()
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE  # only its buttons take clicks
+	_panel.add_child(_content)
 	var size: float = Balance.PAUSE_BUTTON_SIZE
 	var gap: float = size * 0.5
 	var icons: Array[Icon] = [Icon.RESUME, Icon.RESTART, Icon.QUIT, Icon.MUSIC, Icon.SETTINGS]
@@ -85,18 +95,26 @@ func _build_panel() -> void:
 		var b := _round_button(size, _draw_icon.bind(icons[i]))
 		b.position = Vector2(left + i * (size + gap), screen.y * Balance.PAUSE_BUTTONS_Y)
 		b.pressed.connect(_on_button.bind(icons[i]))
-		_panel.add_child(b)
+		_content.add_child(b)
 		_buttons.append(b)
 		# The button's name, centred under it (a box as wide as the button plus its gap).
 		var word: Label = UiText.label(ICON_WORDS[icons[i]], Balance.PAUSE_LABEL_SIZE)
 		word.position = b.position + Vector2(-gap * 0.5, size + 6.0)
 		word.size = Vector2(size + gap, Balance.PAUSE_LABEL_SIZE + 8.0)
-		_panel.add_child(word)
+		_content.add_child(word)
 	# Focus neighbours: left/right arrows (ui_left / ui_right) move between buttons.
 	for i in _buttons.size():
 		_buttons[i].focus_neighbor_left = _buttons[(i - 1 + _buttons.size()) % _buttons.size()].get_path()
 		_buttons[i].focus_neighbor_right = _buttons[(i + 1) % _buttons.size()].get_path()
 	_build_legend(screen)
+
+
+## v2 step A6: the corner button sits in the real top-right corner (inside the safe
+## area on a phone with a notch), and the menu is centred on screens wider than 16:9.
+func _fit_to_screen() -> void:
+	var right_edge: float = ScreenFit.size().x - ScreenFit.safe_margins().y
+	_corner.position = Vector2(right_edge - Balance.PAUSE_CORNER_SIZE - Balance.PAUSE_CORNER_MARGIN, Balance.PAUSE_CORNER_MARGIN)
+	_content.position = Vector2(ScreenFit.extra_width() * 0.5, 0.0)
 
 
 ## The controls legend: one KeyHint (icon over key-caps) per action, in a row. Its
@@ -119,7 +137,7 @@ func _build_legend(screen: Vector2) -> void:
 		hint.position = Vector2(left + (i % per_row) * step,
 				screen.y * (Balance.PAUSE_LEGEND_Y + row * Balance.PAUSE_LEGEND_ROW_GAP))
 		hint.scale = Vector2.ONE * Balance.PAUSE_LEGEND_SCALE
-		_panel.add_child(hint)
+		_content.add_child(hint)
 		_legend.append(hint)
 
 

@@ -39,7 +39,8 @@ func _ready() -> void:
 	$DeathFx.layer = Balance.HUD_LAYER - 1
 	_salt = randi()
 	var size: float = Balance.HUD_SIZE
-	_base_pos = Vector2(Balance.HUD_MARGIN, Balance.HUD_MARGIN)
+	# Top-left corner, stepped in past a notch or rounded corner on a phone (step A6).
+	_base_pos = Vector2(Balance.HUD_MARGIN + ScreenFit.safe_margins().x, Balance.HUD_MARGIN)
 	_shield.position = _base_pos
 	_shield.size = Vector2(size, size)
 	_shield.pivot_offset = Vector2(size, size) * 0.5

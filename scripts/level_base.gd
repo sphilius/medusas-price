@@ -389,7 +389,9 @@ func _spawn_player() -> void:
 	player.position = _spawn.position
 	add_child(player)
 	var camera := CAMERA_SCENE.instantiate() as Camera2D
-	camera.zoom = Vector2.ONE * Balance.CAMERA_ZOOM
+	# On a phone-sized screen (ScreenFit, step A6) it moves in a little more, so the
+	# sprites read bigger on the small glass.
+	camera.zoom = Vector2.ONE * Balance.CAMERA_ZOOM * ScreenFit.camera_zoom()
 	# Keep the view inside the level: never past its side walls or below the ground.
 	var used: Rect2i = _terrain.get_used_rect()
 	camera.limit_left = used.position.x * Balance.TILE_SIZE
