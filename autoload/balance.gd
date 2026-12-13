@@ -514,16 +514,31 @@ const LEAPER_GAP_PROBE_STEP: float = 16.0
 ## and gravity (px/s^2), how much of the player's motion it leads (0 = aims at her
 ## feet-first position, 1 = full lead), where the arrow leaves the body (px from the
 ## center, facing side), glint size (px, the art's radius is ARCHER_GLINT_ART_RADIUS).
-const ARCHER_RANGE_BL: float = 9.0
-const ARCHER_DRAW_TIME: float = 0.5
+## v2 fair fight (step B, DEVLOG D-020): range 9 -> 8 BL, draw 0.5 -> 0.9 s so the
+## telegraph is readable, and the arrow slowed 700 -> 560 px/s (see below).
+const ARCHER_RANGE_BL: float = 8.0
+const ARCHER_DRAW_TIME: float = 0.9
 const ARCHER_COOLDOWN: float = 2.5
 const ARCHER_LEAD: float = 0.5
 const ARCHER_MUZZLE: Vector2 = Vector2(26.0, -8.0)
 const ARCHER_GLINT_SIZE: float = 5.0
 const ARCHER_GLINT_ART_RADIUS: float = 5.0
+## The glint grows while the bow is drawn: from START to END times ARCHER_GLINT_SIZE,
+## then for the last FLASH_S seconds of the draw it shines at full gold (the "now" cue).
+const ARCHER_GLINT_START_SCALE: float = 0.5
+const ARCHER_GLINT_END_SCALE: float = 2.2
+const ARCHER_GLINT_FLASH_S: float = 0.2
+## Aim error: the archer's target point is shifted left or right by up to this many BL,
+## picked from a random generator seeded with ARCHER_AIM_SEED (plus the archer's start
+## position), so a run is repeatable but not every arrow is perfect.
+const ARCHER_AIM_ERROR_BL: float = 0.35
+const ARCHER_AIM_SEED: int = 4242
+## Before loosing, the archer traces the arrow's arc in steps of this many seconds. If a
+## wall or a statue is on the arc he holds the draw instead of firing over the cover.
+const ARCHER_ARC_STEP_S: float = 0.03
 ## Arrow: speed (px/s), gravity (px/s^2), seconds it stays stuck in a wall or statue
 ## before fading away, seconds it may fly before it is dropped, and its length (px).
-const ARROW_SPEED: float = 700.0
+const ARROW_SPEED: float = 560.0
 const ARROW_GRAVITY: float = 600.0
 const ARROW_STUCK_TIME: float = 4.0
 const ARROW_MAX_FLIGHT: float = 3.0

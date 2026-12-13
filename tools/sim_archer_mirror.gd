@@ -1,7 +1,8 @@
 ## sim_archer_mirror.gd - dev-only headless check (scene: tools/sim_archer_mirror.tscn).
-## Archer: waits for range + line of sight, draws 0.5 s then shoots, the arrow hits for
-## 1 crack ("arrow"), a statue between them blocks sight and an arrow sticks into it,
-## 2.5 s cooldown. Mirror-bearer: a gaze into the mirror reflects (2 cracks "reflect",
+## Archer: waits for range + line of sight, draws ARCHER_DRAW_TIME then shoots, the
+## arrow hits for 1 crack ("arrow"), a statue between them blocks sight and an arrow
+## sticks into it, cooldown after. v2 fairness: the glint grows through the draw, the
+## aim error is seeded and varies shot to shot, and the arc check sees a statue. Mirror-bearer: a gaze into the mirror reflects (2 cracks "reflect",
 ## ledger event, he does not petrify); knock_mirror lets the gaze petrify him.
 ## Eye-shading hoplite: gaze_hold_time 0.7 and the hand-over-eyes pose is shown.
 extends Node
@@ -19,6 +20,7 @@ func _ready() -> void:
 	Events.player_hit.connect(func(c: int, s: StringName, _p: Vector2) -> void: _hits.append([c, s]))
 	await _test_archer_shoots()
 	await _test_statue_blocks_archer()
+	await _test_archer_fairness()
 	await _test_mirror_reflects()
 	await _test_eye_shading()
 	print("sim_archer_mirror: %s" % ("ALL PASS" if _failures == 0 else "%d FAILED" % _failures))
@@ -31,11 +33,14 @@ func _test_archer_shoots() -> void:
 	await _fresh_room()
 	var archer: Enemy = _spawn("res://scenes/enemies/archer.tscn", Vector2(300, STAND_Y))
 	_place_player(Vector2(300 + 5.0 * Balance.BL, STAND_Y), -1)
-	await _frames(15)  # 0.25 s: still drawing
+	var draw_frames: int = int(Balance.ARCHER_DRAW_TIME * Engine.physics_ticks_per_second)
+	await _frames(draw_frames - 10)  # just before the end of the draw
 	_check("archer is drawing, no arrow yet", _count_arrows() == 0 and archer.state == archer.State.DRAW)
-	await _frames(30)  # 0.75 s total
-	_check("archer has fired an arrow after the 0.5 s draw", _count_arrows() >= 1 or not _hits.is_empty())
-	await _frames(40)
+	await _frames(20)  # just after it
+	_check("archer has fired an arrow after the %.1f s draw" % Balance.ARCHER_DRAW_TIME, _count_arrows() >= 1 or not _hits.is_empty())
+	await _frames(50)
+	# The aim error can make a still target miss by up to ARCHER_AIM_ERROR_BL; at
+	# 5 BL with her body 1 BL tall the arrow still lands on her (checked here).
 	_check("arrow hit for 1 crack named arrow (%s)" % str(_hits), not _hits.is_empty() and _hits[0] == [Balance.CRACKS_HIT, &"arrow"])
 	_check("archer is cooling down", archer.state == archer.State.COOLDOWN)
 
@@ -58,6 +63,48 @@ func _test_statue_blocks_archer() -> void:
 	await _frames(30)
 	_check("arrow stuck into the statue and rides on it", arrow.get_parent() is Statue)
 	_check("blocked arrow hurt nobody (%s)" % str(_hits), _hits.is_empty())
+
+
+## v2 fairness: glint grows over the draw; aim errors are seeded, bounded and not all
+## the same; the arc check is clear in the open and blocked by a statue in the way.
+func _test_archer_fairness() -> void:
+	await _fresh_room()
+	var archer: Enemy = _spawn("res://scenes/enemies/archer.tscn", Vector2(300, STAND_Y))
+	_place_player(Vector2(300 + 6.0 * Balance.BL, STAND_Y), -1)
+	await _frames(6)
+	var early: float = archer.get_node("Glint").scale.x
+	await _frames(int(Balance.ARCHER_DRAW_TIME * Engine.physics_ticks_per_second) - 12)
+	var late: float = archer.get_node("Glint").scale.x
+	_check("glint grows through the draw (%.2f -> %.2f)" % [early, late], late > early * 1.8)
+	_check("glint is at full gold just before release", is_equal_approx(archer.get_node("Glint").color.a, 1.0))
+	# Aim errors: draw ten, all within the bound, not all equal.
+	var errors: Array[float] = []
+	for i in 10:
+		archer._aim_error = NAN
+		archer._aim(_player)
+		errors.append(archer._aim_error)
+	var bound: float = Balance.ARCHER_AIM_ERROR_BL * Balance.BL
+	var inside: bool = errors.all(func(e: float) -> bool: return absf(e) <= bound + 0.01)
+	_check("aim errors stay within %.0f px" % bound, inside)
+	_check("aim errors vary shot to shot", errors.max() - errors.min() > bound * 0.2)
+	# Same seed and position give the same first error (repeatable runs).
+	var twin: Enemy = _spawn("res://scenes/enemies/archer.tscn", Vector2(300, STAND_Y))
+	var other: Enemy = _spawn("res://scenes/enemies/archer.tscn", Vector2(300, STAND_Y))
+	twin._aim(_player)
+	other._aim(_player)
+	_check("aim error is seeded (same spot, same first error)", is_equal_approx(twin._aim_error, other._aim_error))
+	twin.queue_free()
+	other.queue_free()
+	# Arc check: clear in the open, blocked once a statue stands on the arc.
+	archer._aim_error = 0.0
+	var muzzle: Vector2 = archer._muzzle()
+	var launch: Vector2 = archer._aim(_player)
+	_check("arc to her is clear in the open", archer._arc_clear(muzzle, launch, _player.global_position))
+	var hop: Enemy = _spawn("res://scenes/enemies/hoplite.tscn", Vector2(300 + 3.0 * Balance.BL, STAND_Y))
+	hop.set_physics_process(false)
+	hop.petrify()
+	await _frames(30)
+	_check("arc through a statue is blocked", not archer._arc_clear(muzzle, launch, _player.global_position))
 
 
 ## Gaze at a mirror-bearer who faces her: reflect, not petrify. Knocked aside: petrify.
