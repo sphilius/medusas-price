@@ -62,7 +62,7 @@ Last updated 2026-12-13. Steps 0 and A1 to A6 are done and not listed.
 | I4 | v2 itch.io page (restricted, links back to v1 and the jam) | RELEASE | YOU | itch dashboard in your browser. A session can draft the text. |
 | I5 | Upload builds to itch.io with butler | RELEASE | CLOUD+KEY | PC today: cloud sessions cannot reach `itch.io` or `broth.itch.zone`, and butler is logged in only on the PC. |
 | I6 | Google Play closed test (12 testers for 14 days) | RELEASE | YOU | Play Console account and testers. On the cut list. |
-| I7 | Web redeploy to GitHub Pages | RELEASE | CLOUD+KEY | PC today: `deploy_pages.ps1` force-pushes `gh-pages`, and cloud sessions may only push their own branch. Actions can do it with the built-in token, no new secret. |
+| I7 | Web redeploy to GitHub Pages | RELEASE | CLOUD+KEY | PC today: `deploy_pages.ps1` force-pushes `gh-pages`, and cloud sessions may only push their own branch. Actions can deploy it with no new secret once Pages publishes from GitHub Actions (step 5 below). |
 | I8 | Invite 5 to 15 testers | RELEASE | YOU | Your contacts. |
 | Q1 | Feedback form, linked on the title screen and the Pages page | QA | YOU | You create the form in your Google account (5 min); a session writes the questions and adds the link. |
 | Q2 | CI: run the sims and text audit on every push to `v2` | QA | CLOUD | A session writes the workflow. It is also the base for I3, I5 and I7. |
@@ -105,7 +105,7 @@ You do steps 1 to 4 once; a session writes the workflow.
    `ANDROID_KEYSTORE_B64` (the clipboard), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`medusa`), `ANDROID_KEY_PASSWORD`.
    The workflow decodes the file and hands it to Godot through `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`.
 4. **itch.io key.** itch.io → Settings → API keys → Generate new API key. Add it as the secret `BUTLER_API_KEY`. Revoke and regenerate it any time.
-5. **Pages:** no secret. The workflow pushes `gh-pages` with the built-in `GITHUB_TOKEN`.
+5. **Pages, no secret (1 min):** repo Settings → Pages → Build and deployment → Source: **GitHub Actions**. The workflow then uploads the web build as a Pages artifact and deploys it. (A workflow push to `gh-pages` with the built-in token would not trigger a Pages build, so the branch method needs this switch.)
 
 If the Claude GitHub app is refused when it pushes a file under `.github/workflows/`, paste that file in through the GitHub web editor instead.
 
