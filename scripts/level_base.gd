@@ -40,6 +40,8 @@ const CAMERA_SCENE: PackedScene = preload("res://scenes/game_camera.tscn")
 
 ## Waits between lightning flashes (storm only).
 var _lightning_timer: Timer
+## Waits GATE_KEEPER_RESPAWN_S after a keeper is lost, then brings him back.
+var _keeper_timer: Timer
 
 
 ## Every enemy placed in the level, kept so they can come back after Medusa dies:
@@ -59,10 +61,11 @@ func _enter_tree() -> void:
 			_enemy_slots.append({"template": child.duplicate(), "live": child.get_instance_id(), "permanent": false})
 
 
-## A pool is the checkpoint: enemies beaten before it stay beaten for good.
+## A pool or a checkpoint brazier: enemies beaten before it stay beaten for good.
+## Gate keepers are the exception (they must stay available for their plate).
 func _on_checkpoint(_where: Vector2) -> void:
 	for slot: Dictionary in _enemy_slots:
-		if not _is_alive(slot["live"]):
+		if not _is_alive(slot["live"]) and not slot["template"].gate_keeper:
 			slot["permanent"] = true
 
 
@@ -72,12 +75,40 @@ func _on_player_respawned(_where: Vector2) -> void:
 	for slot: Dictionary in _enemy_slots:
 		if slot["permanent"] or _is_alive(slot["live"]):
 			continue
-		for statue: Node in get_tree().get_nodes_in_group(&"statues"):
-			if statue.get_meta(&"from_enemy", 0) == slot["live"]:
-				statue.queue_free()
-		var fresh: Node = (slot["template"] as Node).duplicate()
-		slot["live"] = fresh.get_instance_id()
-		add_child.call_deferred(fresh)  # deferred: we may be inside a physics callback
+		var statue: Node = _statue_of(slot)
+		if statue != null:
+			statue.queue_free()
+		_respawn_slot(slot)
+
+
+## Put a fresh copy of the slot's enemy back at its start position.
+func _respawn_slot(slot: Dictionary) -> void:
+	var fresh: Node = (slot["template"] as Node).duplicate()
+	slot["live"] = fresh.get_instance_id()
+	add_child.call_deferred(fresh)  # deferred: we may be inside a physics callback
+
+
+## The standing statue this slot's enemy became, or null (none, or it was shattered:
+## a shattered statue leaves the "statues" group at once).
+func _statue_of(slot: Dictionary) -> Node:
+	for statue: Node in get_tree().get_nodes_in_group(&"statues"):
+		if statue.get_meta(&"from_enemy", 0) == slot["live"] and not statue.is_queued_for_deletion():
+			return statue
+	return null
+
+
+## Something that may have cost a gate keeper happened (an enemy slain, a statue
+## shattered or fallen into a pit): start (or restart) the keeper timer. The check runs when it ends.
+func _on_keeper_maybe_lost(_type: StringName, _where: Vector2) -> void:
+	if _keeper_timer != null:
+		_keeper_timer.start(Balance.GATE_KEEPER_RESPAWN_S)
+
+
+## Bring back every gate keeper that is neither alive nor standing as a statue.
+func _on_keeper_timer_timeout() -> void:
+	for slot: Dictionary in _enemy_slots:
+		if slot["template"].gate_keeper and not _is_alive(slot["live"]) and _statue_of(slot) == null:
+			_respawn_slot(slot)
 
 
 ## True if the enemy with this instance id still exists and is not dying or stone.
@@ -96,6 +127,15 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	Events.pool_used.connect(_on_checkpoint)
+	Events.checkpoint_reached.connect(_on_checkpoint)
+	if _enemy_slots.any(func(slot: Dictionary) -> bool: return slot["template"].gate_keeper):
+		_keeper_timer = Timer.new()
+		_keeper_timer.one_shot = true
+		_keeper_timer.timeout.connect(_on_keeper_timer_timeout)
+		add_child(_keeper_timer)
+		Events.enemy_slain.connect(_on_keeper_maybe_lost)
+		Events.statue_shattered.connect(_on_keeper_maybe_lost)
+		Events.statue_fell.connect(_on_keeper_maybe_lost)
 	Events.player_respawned.connect(_on_player_respawned)
 	_tint.color = _base_color()
 	(_backdrop as Polygon2D).color = Balance.COLOR_BACKDROP

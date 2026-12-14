@@ -180,12 +180,12 @@ func _test_spike_kill() -> void:
 func _test_gate() -> void:
 	var level: LevelBase = LEVEL.instantiate()
 	var plate: Node2D = PLATE.instantiate()
-	plate.name = "GatePlate"
+	plate.name = "KitPlate"  # level 1 now has its own GatePlate (step B)
 	plate.position = Vector2(180.0, 608.0)
 	level.add_child(plate)
 	var gate: Gate = GATE.instantiate()
 	gate.position = Vector2(560.0, 608.0)  # the flat forecourt of level 1 (x < 768)
-	gate.plate = NodePath("../GatePlate")
+	gate.plate = NodePath("../KitPlate")
 	level.add_child(gate)
 	add_child(level)
 	await _wait(0.1)

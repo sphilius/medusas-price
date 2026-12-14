@@ -6,6 +6,7 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 
 | ID | Date | Choice | Status |
 |---|---|---|---|
+| D-020 | 2026-12-13 | Fair fight (step B): readable archers that respect cover, checkpoint braziers, a gentler level 1, statue gates with gate keepers, hints follow touch or keys | Made |
 | D-019 | 2026-12-13 | Phone layout (step A6): keep_height stretch, ScreenFit autoload, safe areas, bigger touch buttons and closer camera on phones; Android preset at 2.0.0 | Made |
 | D-018 | 2026-12-11 | Title menu (Continue, New Game, Settings) and ending back-to-title (step A5) | Made |
 | D-017 | 2026-11-28 | Save and resume (step A4): one slot saved at each level start, ledger included; pause on focus loss; new runs reset the portrait | Made |
@@ -25,6 +26,15 @@ The record of truth for design choices, newest first. Statuses: Made / Changed /
 | D-003 | 2026-11-05 | Enemy sprites are scaled to fit their existing hitboxes | Made |
 | D-002 | 2026-11-05 | Whip body uses 3 poses spread over the 8 whip frames | Made |
 | D-001 | 2026-11-05 | Character art comes from `art/processed` (Nano Banana + art_cleanup), not SpriteCook | Made |
+
+## D-020 · Fair fight (step B) · Made
+Deaths should feel like the player's fault. Changes:
+- **Archers:** draw 0.5 -> 0.9 s with a gold glint that grows (0.5x to 2.2x) and shines fully for the last 0.2 s; arrows 700 -> 560 px/s; range 9 -> 8 BL; each draw picks an aim error of up to 0.35 BL from a seeded generator (repeatable, not perfect). Before loosing he traces the arc; if a wall or statue is on it he holds the draw instead, so a statue is real cover (arrows already stuck in statues; now he cannot lob over one).
+- **Checkpoints:** a bronze brazier drawn from polygons (`scenes/props/checkpoint.tscn`). Touching it lights it and fires `Events.checkpoint_reached`: it becomes the death respawn (no heal) and enemies beaten before it stay beaten, like a pool. Level 1 has two (after the leaper's gap, top of the lift); levels 2 and 3 one each, about a third of the way in.
+- **Level 1 ramp:** no archer before the pool (the column archer is gone, the shard is a calm climb), one leaper, the first archer stands behind a hoplite to petrify into cover and 9 BL from the pool, no archer at the top of the lift, and the mirror-bearer at the door is replaced by a statue gate.
+- **Statue gates:** `Enemy.gate_keeper`. If a keeper is slain, his statue shattered or it falls into a pit (`Events.statue_fell`), the level brings him back after `GATE_KEEPER_RESPAWN_S` (4 s), and a checkpoint never makes him permanent, so a plate puzzle can never be lost. Level 1's door: plate at tile 190, a 7-tile gate at 199 (too far to hold, too tall to climb from a statue). Level 2's statue-climb hoplite and level 3's gate hoplite are keepers.
+- **Hints:** `Controls.touch_mode` follows the last input (finger on, key or pad button off) and emits `touch_mode_changed`; key hints, the pause legend and the touch buttons all follow it, instead of deciding once at level load.
+Checked in `sim_fair_fight` (29 checks) and `sim_archer_mirror` (fairness checks added).
 
 ## D-019 · Phone layout and Android preset (step A6) · Made
 - **Stretch:** `display/window/stretch/aspect = keep_height`. The game is always 720 px tall; a phone wider than 16:9 shows more world to the sides (1560 px at 19.5:9) instead of black bars, and a 4:3 tablet keeps the full 1280 px with bands above and below. Level cameras already had side and bottom limits, and the backgrounds are screen-space, so no level changed.

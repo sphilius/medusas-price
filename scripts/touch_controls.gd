@@ -78,12 +78,15 @@ func _ready() -> void:
 	# A signal is the engine telling us "something happened". connect() says "call my
 	# function when it does". Here: whenever the window changes size (e.g. the phone turns).
 	get_tree().root.size_changed.connect(_on_window_resized)
-	set_touch_active(_detect_touch_device())
+	# Controls decides touch vs keys (device at start, then the last input); we follow.
+	set_touch_active(Controls.touch_mode)
+	Controls.touch_mode_changed.connect(set_touch_active)
 
 
 ## Show or hide the buttons. Hiding lets go of everything they were holding down.
 func set_touch_active(active: bool) -> void:
 	_touch_active = active
+	Controls.set_touch_mode(active)  # keeps hints in step when a sim sets it directly
 	_buttons_root.visible = active
 	if not active:
 		_clear_fingers()
@@ -138,7 +141,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if not _touch_active:
-			set_touch_active(true)
+			Controls.set_touch_mode(true)  # shows the buttons (touch_mode_changed)
 		if touch.pressed:
 			var pressed_action: StringName = _button_at(touch.position)
 			_fingers[touch.index] = pressed_action
@@ -176,7 +179,7 @@ func _input(event: InputEvent) -> void:
 			_refresh_actions()
 	elif _touch_active and _is_keyboard_or_pad_press(event):
 		# Someone picked up a keyboard or gamepad: get the buttons out of the way.
-		set_touch_active(false)
+		Controls.set_touch_mode(false)
 
 
 ## Letting the browser tab lose focus must not leave Medusa running forever.
@@ -274,16 +277,6 @@ func _is_keyboard_or_pad_press(event: InputEvent) -> bool:
 		return key.pressed and not key.echo
 	if event is InputEventJoypadButton:
 		return (event as InputEventJoypadButton).pressed
-	return false
-
-
-## True on a device that reports a touch screen, or when the page address ends in ?touch
-## (handy for trying the buttons on a computer).
-func _detect_touch_device() -> bool:
-	if DisplayServer.is_touchscreen_available():
-		return true
-	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('touch')", true))
 	return false
 
 

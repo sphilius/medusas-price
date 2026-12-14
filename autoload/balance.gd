@@ -711,6 +711,27 @@ const PIT_WIDTH_BL: float = 6.0
 const PIT_HEIGHT_BL: float = 6.0
 ## Mirror pool: width and trigger height (BL), basin depth (px), and seconds of standing
 ## still inside before it heals without a kneel.
+## v2 checkpoint brazier (scenes/props/checkpoint.tscn): trigger zone (BL), stand
+## height, bowl width and depth, flame height (px), bronze colour and how far it turns
+## gold once lit (0-1), glow radius (px) and energy, flame flicker (fraction) and rate
+## (per second), and the pitch of the reused pool sound when it lights.
+const CHECKPOINT_WIDTH_BL: float = 1.0
+const CHECKPOINT_HEIGHT_BL: float = 2.0
+const CHECKPOINT_STAND_HEIGHT: float = 34.0
+const CHECKPOINT_BOWL_WIDTH: float = 30.0
+const CHECKPOINT_BOWL_DEPTH: float = 10.0
+const CHECKPOINT_FLAME_HEIGHT: float = 22.0
+const CHECKPOINT_BRONZE: Color = Color("#7A5A34")
+const CHECKPOINT_LIT_GLOW_MIX: float = 0.35
+const CHECKPOINT_GLOW_RADIUS: float = 140.0
+const CHECKPOINT_GLOW_ENERGY: float = 0.9
+const CHECKPOINT_FLICKER: float = 0.15
+const CHECKPOINT_FLICKER_RATE: float = 10.0
+const SFX_CHECKPOINT_PITCH: float = 1.4
+## v2 statue gates: seconds after a gate keeper is gone (slain, or his statue shattered)
+## before he walks back in at his start, so the plate can always be held again.
+const GATE_KEEPER_RESPAWN_S: float = 4.0
+
 const POOL_WIDTH_BL: float = 2.0
 const POOL_HEIGHT_BL: float = 1.0
 const POOL_DEPTH: float = 8.0

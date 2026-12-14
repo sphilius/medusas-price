@@ -17,6 +17,14 @@ var touch_aim: float = 0.0
 ## Toggle-gaze mode (Settings.gaze_toggle): true from one gaze press to the next.
 var _gaze_latched: bool = false
 
+## v2: is the player using a touch screen right now? Set at start-up from the device,
+## then flipped by the last input: a finger on the screen turns it on, a key or gamepad
+## button turns it off. Key hints and the pause legend pick their wording from it
+## (touch words vs key-caps), and the touch buttons show and hide with it.
+var touch_mode: bool = false
+## Emitted when touch_mode flips, with its new value.
+signal touch_mode_changed(on: bool)
+
 ## strings.csv keys for the key names that are words rather than letters.
 const KEY_WORDS: Dictionary = {
 	"space": "KEY_SPACE", "shift": "KEY_SHIFT",
@@ -31,6 +39,9 @@ const KEY_NAMES: Dictionary = {
 
 
 func _ready() -> void:
+	# Keep listening while the game is paused, so the pause legend follows a key press.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	touch_mode = _detect_touch_device()
 	_bind(&"aim_up", [_key(KEY_W), _key(KEY_UP), _pad(JOY_BUTTON_DPAD_UP), _stick(JOY_AXIS_LEFT_Y, -1.0)])
 	_bind(&"move_down", [_pad(JOY_BUTTON_DPAD_DOWN), _stick(JOY_AXIS_LEFT_Y, 1.0)])
 	_bind(&"move_left", [_pad(JOY_BUTTON_DPAD_LEFT), _stick(JOY_AXIS_LEFT_X, -1.0)])
@@ -44,8 +55,42 @@ func _ready() -> void:
 ## Toggle mode: each new gaze press flips the latch. Autoloads process before the level,
 ## so Player reads an up-to-date gaze_held() in the same physics frame.
 func _physics_process(_delta: float) -> void:
+	if get_tree().paused:
+		return  # Controls runs while paused (for touch_mode); the gaze latch must not
 	if Settings.gaze_toggle and Input.is_action_just_pressed(&"gaze"):
 		_gaze_latched = not _gaze_latched
+
+
+## Turn touch mode on or off. Does nothing (and emits nothing) if it is already so.
+func set_touch_mode(on: bool) -> void:
+	if on == touch_mode:
+		return
+	touch_mode = on
+	touch_mode_changed.emit(on)
+
+
+## Godot calls _input() for every input event. A touch turns touch mode on; a fresh key
+## or gamepad button press (not a held-key repeat) turns it off. Mouse and stick motion
+## change nothing (a phone's browser can fake mouse events from touches).
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		set_touch_mode(true)
+	elif event is InputEventKey:
+		var key := event as InputEventKey
+		if key.pressed and not key.echo:
+			set_touch_mode(false)
+	elif event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		set_touch_mode(false)
+
+
+## True on a device that reports a touch screen, or when the page address ends in ?touch
+## (handy for trying the buttons on a computer).
+func _detect_touch_device() -> bool:
+	if DisplayServer.is_touchscreen_available():
+		return true
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("new URLSearchParams(window.location.search).has('touch')", true))
+	return false
 
 
 ## Is the player asking to gaze? Hold mode: while the gaze input is held. Toggle mode:

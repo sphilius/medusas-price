@@ -82,6 +82,7 @@ func _ready() -> void:
 	Events.player_hit.connect(_on_player_hit)
 	Events.safe_ledge_reached.connect(_on_safe_ledge_reached)
 	Events.pool_used.connect(_on_pool_used)
+	Events.checkpoint_reached.connect(_on_pool_used)  # same respawn rule, no heal
 	Events.player_fell.connect(_on_player_fell)
 	PortraitState.died.connect(_on_portrait_died)
 	# Placeholder colors (seen only if the sprite art is missing) come from the color code.
@@ -211,7 +212,7 @@ func _on_safe_ledge_reached(floor_point: Vector2) -> void:
 	_safe_ledge_point = floor_point + Vector2(0.0, -Balance.PLAYER_FEET_OFFSET)
 
 
-## Healing at a pool makes it the death respawn.
+## Healing at a pool (or lighting a checkpoint brazier) makes it the death respawn.
 func _on_pool_used(floor_point: Vector2) -> void:
 	_pool_point = floor_point + Vector2(0.0, -Balance.PLAYER_FEET_OFFSET)
 

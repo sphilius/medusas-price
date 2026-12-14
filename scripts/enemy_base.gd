@@ -32,6 +32,11 @@ var half_size: Vector2 = Vector2(Balance.ENEMY_HALF_WIDTH, Balance.ENEMY_HALF_HE
 
 ## Mirror-bearers also have their mirror knocked aside by the whip (knock_mirror).
 @export var mirror_bearer: bool = false
+## v2 statue gates: a gate keeper is the enemy meant to be turned into the statue that
+## holds a gate's pressure plate down. If he is slain, or his statue is shattered, the
+## level brings him back at his start after Balance.GATE_KEEPER_RESPAWN_S, so the
+## puzzle can never be lost (level_base.gd).
+@export var gate_keeper: bool = false
 
 ## Seconds left staggered by a whip hit: the enemy does nothing but slide to a stop.
 var _stagger_left: float = 0.0

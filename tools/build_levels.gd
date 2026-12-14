@@ -45,6 +45,7 @@ const P_SPEARS: String = "res://scenes/props/spear_trap.tscn"
 const P_GATE: String = "res://scenes/props/gate.tscn"
 const P_SHARD: String = "res://scenes/props/shard.tscn"
 const P_HINT: String = "res://scenes/ui/key_hint.tscn"
+const P_CHECKPOINT: String = "res://scenes/props/checkpoint.tscn"
 
 
 ## _ready runs once when this scene starts: build each level in BUILD, then quit.
@@ -72,6 +73,11 @@ func _ready() -> void:
 ##   into it; a statue resting in the trench jams the spears (the statue bridge)
 ## 5 the crumbling bridge over a pit: three cracked ledges that drop after you land
 ## 6 two hoplites, then a lift (vertical moving platform) up to the temple; pool, exit
+## v2 fair-fight ramp (step B, DEVLOG D-020): no archer and no second leaper before the
+## pool, so the first half teaches in peace; checkpoint braziers after the leaper's gap
+## and at the top of the lift; the first archer stands behind a hoplite she can turn
+## into cover; the door is a statue gate: a plate 9 tiles before a gate, held by the
+## statue of a gate-keeper hoplite (he comes back if lost, so it can never be failed).
 func _build_level_1() -> void:
 	var root: LevelBase = _new_level("Level1Temple", LevelBase.Lighting.NOON)
 	var t: TileMapLayer = root.get_node("Terrain")
@@ -106,8 +112,7 @@ func _build_level_1() -> void:
 	# pixel-perfect jump.
 	_column(root, "Column1", 52, 3, 12, 15)
 	_column(root, "Column2", 56, 3, 9, 15)
-	# An archer holds the high column: the shard is his to lose.
-	_add(root, "ArcherColumn", P_ARCHER, Vector2(57.5 * T, 9 * T - 32))
+	# v2: the column archer is gone; the shard is a calm reward climb.
 	_add(root, "Shard1", P_SHARD, Vector2(57.5 * T, 7.5 * T))
 	# Room 3
 	_add(root, "SafeGapNear", P_LEDGE, Vector2(58 * T, 15 * T))
@@ -115,7 +120,8 @@ func _build_level_1() -> void:
 	_add_pit(root, "PitLeaper", 60, 69, 15 * T)
 	_add(root, "Leaper", P_LEAPER, Vector2(70 * T, 15 * T - 20))
 	_add(root, "SafeGapFar", P_LEDGE, Vector2(72 * T, 15 * T))
-	_add(root, "Leaper2", P_LEAPER, Vector2(76 * T, 15 * T - 20))
+	# v2: the first checkpoint, just past the gap (Leaper2 removed: one leaper at a time).
+	_add(root, "CheckpointGap", P_CHECKPOINT, Vector2(74 * T, 15 * T))
 	# Room 4
 	_add(root, "Hoplite2", P_HOPLITE, Vector2(86 * T, 15 * T - 32))
 	_add(root, "VictimSpare", P_VICTIM, Vector2(83 * T, 15 * T - 32), {"pose": 2, "faces_right": false})
@@ -134,21 +140,27 @@ func _build_level_1() -> void:
 	_add(root, "Pool", P_POOL, Vector2(136 * T, 15 * T))
 	_hint(root, "HintKneel", Vector2(136 * T, 15 * T - 80), [&"move_down"], ["S"], "down")
 	# Room 6
-	# An archer looses at her while she crosses the crumbling bridge.
-	_add(root, "ArcherBridge", P_ARCHER, Vector2(142 * T, 15 * T - 32))
-	_add(root, "Hoplite3", P_HOPLITE, Vector2(147 * T, 15 * T - 32))
-	_add(root, "Hoplite4", P_HOPLITE, Vector2(153 * T, 15 * T - 32))
+	# The first archer: a hoplite walks out in front of him. Turn the hoplite to stone
+	# and his statue is cover (the archer holds his draw while it blocks the arc).
+	# 18 tiles (9 BL) from the pool, out of the archer's 8 BL range, so kneeling is safe.
+	_add(root, "Hoplite3", P_HOPLITE, Vector2(146 * T, 15 * T - 32))
+	_add(root, "ArcherBridge", P_ARCHER, Vector2(154 * T, 15 * T - 32))
 	_lift(root, "Lift", 160, 4, 15, 10, 4.0)
 	_add_pit(root, "PitLift", 160, 164, 15 * T)
-	# Room 7: the gauntlet on the temple top. An archer waits at the top of the lift, then
-	# three spear traps ripple out of step, then a mirror-bearer guards the door.
-	_add(root, "ArcherLift", P_ARCHER, Vector2(167 * T, 10 * T - 32))
+	# Room 7: the gauntlet on the temple top. A checkpoint at the top of the lift, then
+	# three spear traps ripple out of step, then the statue gate guards the door.
+	_add(root, "CheckpointLift", P_CHECKPOINT, Vector2(166 * T, 10 * T))
 	_spears(root, "Gauntlet1", 170, 3, 10, 0.0)
 	_spears(root, "Gauntlet2", 175, 3, 10, 0.33)
 	_spears(root, "Gauntlet3", 180, 3, 10, 0.66)
 	_add(root, "SafeGauntlet", P_LEDGE, Vector2(186 * T, 10 * T))
-	_add(root, "MirrorDoor", P_MIRROR, Vector2(196 * T, 10 * T - 32))
-	_decor(root, "ColumnDecor2", "res://art/sprites/props/column.png", Vector2(190 * T, 10 * T), 140.0)
+	# The statue gate: plate at 190, gate at 199 (too far to hold the plate and walk
+	# through). The keeper walks at her; petrify him and push his statue onto the plate.
+	_add(root, "GatePlate", P_PLATE, Vector2(190 * T, 10 * T))
+	# 7 tiles tall: a statue (2) plus a full jump (4) cannot get her over it.
+	_gate(root, "ExitGate", 199, 10, 7, NodePath("../GatePlate"))
+	_add(root, "GateKeeper", P_HOPLITE, Vector2(195 * T, 10 * T - 32), {"gate_keeper": true})
+	_decor(root, "ColumnDecor2", "res://art/sprites/props/column.png", Vector2(188 * T, 10 * T), 140.0)
 	_decor(root, "ColumnDecor3", "res://art/sprites/props/column.png", Vector2(201 * T, 10 * T), 140.0)
 	_save(root, "level_1_temple")
 
@@ -185,7 +197,8 @@ func _build_level_2() -> void:
 
 	# Room 1
 	_add(root, "VictimSpare", P_VICTIM, Vector2(150, 576), {"pose": 0})
-	_add(root, "HopliteCliff", P_HOPLITE, Vector2(700, 576))
+	# The statue climb's hoplite is a gate keeper: lost, he comes back (DEVLOG D-020).
+	_add(root, "HopliteCliff", P_HOPLITE, Vector2(700, 576), {"gate_keeper": true})
 	_add(root, "SafeTop", P_LEDGE, Vector2(30 * T, 14 * T))
 	# Room 2
 	_add(root, "HopliteTop", P_HOPLITE, Vector2(40 * T, 14 * T - 32))
@@ -194,6 +207,8 @@ func _build_level_2() -> void:
 	_add(root, "Shard1", P_SHARD, Vector2(37.5 * T, 10 * T))
 	# Room 3
 	_add(root, "SafeSeaNear", P_LEDGE, Vector2(46 * T, 14 * T))
+	# v2 checkpoint, about 35% in, before the ferry.
+	_add(root, "CheckpointSea", P_CHECKPOINT, Vector2(47 * T, 14 * T))
 	_add_pit(root, "PitSea", 48, 58, 14 * T)
 	_ferry(root, "Ferry", 49, 3, 14, Vector2(5 * T, 0), 3.5)
 	_add(root, "Leaper", P_LEAPER, Vector2(59 * T, 14 * T - 20))
@@ -279,8 +294,10 @@ func _build_level_3() -> void:
 	_add(root, "VictimGate", P_VICTIM, Vector2(30 * T, 576), {"pose": 1})
 	_add(root, "GatePlate", P_PLATE, Vector2(35 * T, 19 * T))
 	_gate(root, "Gate1", 45, 19, 4, NodePath("../GatePlate"))
+	# v2 checkpoint, about 32% in, once the first gate puzzle is in reach.
+	_add(root, "CheckpointGate", P_CHECKPOINT, Vector2(42 * T, 19 * T))
 	# Room 3
-	_add(root, "HopliteGate", P_HOPLITE, Vector2(48 * T, 576))
+	_add(root, "HopliteGate", P_HOPLITE, Vector2(48 * T, 576), {"gate_keeper": true})
 	_add(root, "EyeShading", P_EYES, Vector2(52 * T, 576))
 	_add(root, "SafeTrench", P_LEDGE, Vector2(54 * T, 19 * T))
 	_spears(root, "TrenchSpearsA", 56, 5, 21, 0.0)

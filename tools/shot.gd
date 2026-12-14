@@ -8,6 +8,9 @@
 ## Phone layout (step A6): pass a window size with --resolution (1560x720 is a 19.5:9
 ## phone, 960x720 a 4:3 tablet), and set SHOT_TOUCH=1 to show the touch buttons and
 ## lay the screen out as a phone-sized one (bigger buttons, camera moved in).
+## Step B (fair fight): set SHOT_SPOTS=1 to also save checkpoint.png (a lit brazier),
+## archer.png (an archer mid-draw with his growing glint) and gate.png (the statue gate
+## at the end of level 1, shut: she stands off its plate), by moving Medusa to each spot.
 ## To try a lettering font without installing it, also set SHOT_FONT to a .ttf or .otf
 ## file anywhere on disk: the pictures are drawn with it instead of UiText's font.
 extends Node
@@ -39,6 +42,8 @@ func _ready() -> void:
 			controls.layout()
 	await get_tree().create_timer(2.0).timeout
 	await _save(dir.path_join("level.png"))
+	if OS.get_environment("SHOT_SPOTS") == "1":
+		await _shoot_spots(level, dir)
 	var menu: PauseMenu = null
 	for child: Node in GameFlow.get_children():
 		if child is PauseMenu:
@@ -52,6 +57,23 @@ func _ready() -> void:
 		await _save(dir.path_join("settings.png"))
 	get_tree().paused = false
 	get_tree().quit()
+
+
+## Step B pictures: move Medusa to a spot in level 1, wait for the camera, save.
+## Tile x positions come from tools/build_levels.gd (1 tile = 32 px).
+func _shoot_spots(level: Node, dir: String) -> void:
+	var player: Node2D = get_tree().get_first_node_in_group(&"player")
+	var cp: Checkpoint = level.get_node("CheckpointGap")
+	cp.light()
+	var spots: Array = [
+		["checkpoint.png", Vector2(76 * 32, 15 * 32 - 40), 1.5],
+		["archer.png", Vector2(149 * 32, 15 * 32 - 40), 0.75],
+		["gate.png", Vector2(196 * 32, 10 * 32 - 40), 1.5],
+	]
+	for spot: Array in spots:
+		player.global_position = spot[1]
+		await get_tree().create_timer(spot[2]).timeout
+		await _save(dir.path_join(spot[0]))
 
 
 ## The title card without and with a save (a scratch save, never the player's real one),

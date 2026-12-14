@@ -3,7 +3,8 @@
 ## It shows an action icon (eye = gaze, snake = whip, ...) above one or more key-caps,
 ## and, since v2, a short line of words under them ("Hold to gaze") from strings.csv.
 ## Arrow keys are drawn as triangles; Space and Shift are wide caps with their name.
-## On a touch screen the icon and the words show (the on-screen buttons carry the icons).
+## In touch mode (Controls.touch_mode: the last input was a finger) the icon and the words
+## show (the on-screen buttons carry the icons); a key press switches back to key-caps.
 ## The first time the player uses one of its actions, every hint for that action fades
 ## out for good (for this play session), so a returning player is not nagged.
 class_name KeyHint
@@ -43,13 +44,23 @@ func _ready() -> void:
 			queue_free()  # already learned: never show this hint
 			return
 	z_index = Balance.KEY_HINT_Z
-	_touch = DisplayServer.is_touchscreen_available()
+	_touch = Controls.touch_mode
 	var path: String = Balance.KEY_HINT_ICONS.get(icon_name, "")
 	if path != "" and ResourceLoader.exists(path):
 		_icon = load(path)
 	_words = _find_words()
 	_refresh_keys()
 	Settings.changed.connect(_refresh_keys)
+	# v2: switch wording the moment the player changes hands (touch <-> keys/pad).
+	Controls.touch_mode_changed.connect(_on_touch_mode_changed)
+
+
+## Touch mode flipped: pick the matching words (HINT_X_TOUCH or HINT_X) and redraw
+## (touch shows icon and words only; keys show the key-caps too).
+func _on_touch_mode_changed(on: bool) -> void:
+	_touch = on
+	_words = _find_words()
+	queue_redraw()
 
 
 ## A hint placed in a level (it has `actions`) shows the first key bound to each of its

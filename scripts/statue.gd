@@ -162,6 +162,7 @@ func _process_fall(delta: float) -> void:
 		_fall_time = 0.0
 		Events.statue_thud.emit(global_position, true)
 	elif _fall_time > Balance.STATUE_MAX_FALL_TIME:
+		Events.statue_fell.emit(enemy_type, global_position)
 		queue_free()  # fell into a pit
 
 

@@ -10,6 +10,8 @@ signal statue_thud(position: Vector2, landed: bool)
 ## The whip cracked an intact statue / shattered a cracked one.
 signal statue_cracked(enemy_type: StringName, position: Vector2)
 signal statue_shattered(enemy_type: StringName, position: Vector2)
+## v2: a statue fell into a pit and is gone (level_base brings a gate keeper back).
+signal statue_fell(enemy_type: StringName, position: Vector2)
 ## Ask the active camera to shake: max offset in px, decay time in s.
 signal shake_requested(strength: float, duration: float)
 ## The player was struck. source names the attacker (&"hoplite", &"leaper");
@@ -26,6 +28,9 @@ signal gaze_reflected(enemy_type: StringName, position: Vector2)
 signal safe_ledge_reached(position: Vector2)
 ## Medusa healed at a mirror pool; position is on the floor. It is now her death respawn.
 signal pool_used(position: Vector2)
+## v2: Medusa lit a checkpoint brazier; position is on the floor. It is now her death
+## respawn (like a pool, but no healing).
+signal checkpoint_reached(position: Vector2)
 ## Medusa fell into a pit (a Pit zone, or below Balance.PLAYER_PIT_Y).
 signal player_fell(position: Vector2)
 ## Medusa's portrait ran out: the turn-to-stone began / she is back on her feet at position
